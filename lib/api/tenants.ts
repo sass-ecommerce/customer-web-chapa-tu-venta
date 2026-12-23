@@ -9,9 +9,18 @@ export type TenantByDomainResponse = {
   };
 };
 
+// GET by-domain: API pública de tenants (lambda-users-products-v1,
+// NEXT_PUBLIC_TENANTS_API_URL). Sin esa variable se usa el backend Nest
+// (NEXT_PUBLIC_STORAGE_API_URL), que tiene el mismo contrato en /api/tenants.
+function tenantByDomainUrl(domain: string): string {
+  const query = `by-domain?domain=${encodeURIComponent(domain)}`;
+  const tenantsApi = process.env.NEXT_PUBLIC_TENANTS_API_URL;
+  if (tenantsApi) return `${tenantsApi}/tenants/${query}`;
+  return `${process.env.NEXT_PUBLIC_STORAGE_API_URL}/api/tenants/${query}`;
+}
+
 export async function resolveTenantId(domain: string): Promise<string> {
-  const baseUrl = process.env.NEXT_PUBLIC_STORAGE_API_URL;
-  const res = await fetch(`${baseUrl}/api/tenants/by-domain?domain=${domain}`);
+  const res = await fetch(tenantByDomainUrl(domain));
 
   if (!res.ok) {
     throw new Error(`Failed to resolve tenant: ${res.status}`);
@@ -54,11 +63,9 @@ export async function getTenantBranding(
   const config = getTenantConfig(tenant);
   let remote: TenantByDomainBrandingResponse["data"] | null = null;
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_STORAGE_API_URL;
-    const res = await fetch(
-      `${baseUrl}/api/tenants/by-domain?domain=${encodeURIComponent(tenant)}`,
-      { next: { revalidate: 300 } },
-    );
+    const res = await fetch(tenantByDomainUrl(tenant), {
+      next: { revalidate: 300 },
+    });
     if (res.ok)
       remote = ((await res.json()) as TenantByDomainBrandingResponse).data;
   } catch {
