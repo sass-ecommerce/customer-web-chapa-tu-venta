@@ -45,7 +45,7 @@ async function proxyProd(req: NextRequest) {
   return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
 }
 
-export async function proxy(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   if (process.env.NEXT_PUBLIC_DISABLE_SUBDOMAIN_REWRITE === "true")
     return proxyLocal(req);
 

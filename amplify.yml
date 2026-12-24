@@ -1,0 +1,23 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        # Node de .nvmrc (lts/jod = 22).
+        - nvm install && nvm use
+        - npm ci
+    build:
+      commands:
+        # Amplify solo expone las variables en el build: las que lee el
+        # servidor en runtime (middleware y Server Components) se copian a
+        # .env.production. Las NEXT_PUBLIC_* ya quedan dentro del bundle.
+        - env | grep -E '^(ROOT_DOMAIN|CART_ENABLED|LOGIN_ENABLED)=' >> .env.production || true
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - "**/*"
+  cache:
+    paths:
+      - .next/cache/**/*
+      - node_modules/**/*

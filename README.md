@@ -22,7 +22,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## APIs que consume
 
-Casi todas las llamadas se hacen desde el servidor (Server Components, route handlers y `proxy.ts`). El navegador solo llama a las rutas internas `/api/*` para paginar ("cargar más").
+Casi todas las llamadas se hacen desde el servidor (Server Components, route handlers y `middleware.ts`). El navegador solo llama a las rutas internas `/api/*` para paginar ("cargar más").
 
 ### API de productos — `NEXT_PUBLIC_API_URL`
 
@@ -44,20 +44,20 @@ API Gateway + lambda `get-dynamodb-collections` (repo `lambda-users-products-v1`
 
 ### API de categorías — `NEXT_PUBLIC_CATEGORIES_API_URL`
 
-API Gateway + lambda `get-dynamodb-categories` (repo `lambda-users-products-v1`), que lee la tabla `ctv-tbl-categories-{env}`. Esa tabla se llena desde el backend con eventos de EventBridge (`ctv.categories`).
+API Gateway + lambda `get-dynamodb-categories` (repo `lambda-users-products-v1`), que lee la tabla `ctv-tbl-categories-read-{env}`. Esa tabla se llena con los eventos `ctv.categories` que publica `lambda-categories-v1`.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
 | GET | `/categories?tenantId` | Categorías con productos activos (lista plana con `parentId`, ordenada por nombre): selector del header y filtro del catálogo | `lib/api/categories.ts` → `getTenantCategories` | 5 min |
 
-### Backend principal — `NEXT_PUBLIC_STORAGE_API_URL`
+### API de tenants — `NEXT_PUBLIC_TENANTS_API_URL`
 
-`backend-chapa-tu-venta` (NestJS). A pesar del nombre de la variable, solo se usa para tenants.
+API Gateway `ctv-api-tenants-public-{env}` + lambda `get-dynamodb-tenant-by-domain` (repo `lambda-users-products-v1`), que lee `ctv-tbl-tenants-read-{env}`.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
-| GET | `/api/tenants/by-domain?domain={slug}` | Resolver el `tenantId` a partir del slug o subdominio. Se llama en cada request desde `proxy.ts` y viaja como header `x-tenant-id` | `lib/api/tenants.ts` → `resolveTenantId` | Sin caché |
-| GET | `/api/tenants/by-domain?domain={slug}` | Branding de la tienda (`name`, `logoUrl`); `lib/config/tenants.ts` queda como respaldo | `lib/api/tenants.ts` → `getTenantBranding` | 5 min |
+| GET | `/tenants/by-domain?domain={slug}` | Resolver el `tenantId` a partir del slug o subdominio. Se llama en cada request desde `middleware.ts` y viaja como header `x-tenant-id` | `lib/api/tenants.ts` → `resolveTenantId` | Sin caché |
+| GET | `/tenants/by-domain?domain={slug}` | Branding de la tienda (`name`, `logoUrl`); `lib/config/tenants.ts` queda como respaldo | `lib/api/tenants.ts` → `getTenantBranding` | 5 min |
 
 ### Imágenes — CloudFront
 
@@ -90,12 +90,26 @@ Las llama el navegador para paginar; por dentro usan las APIs de arriba.
 | `NEXT_PUBLIC_API_URL` | API de productos |
 | `NEXT_PUBLIC_COLLECTIONS_API_URL` | API de colecciones |
 | `NEXT_PUBLIC_CATEGORIES_API_URL` | API de categorías |
-| `NEXT_PUBLIC_STORAGE_API_URL` | Backend principal (tenants) |
+| `NEXT_PUBLIC_TENANTS_API_URL` | API de tenants (by-domain) |
 | `NEXT_PUBLIC_COGNITO_USER_POOL_ID`, `NEXT_PUBLIC_COGNITO_CLIENT_ID` | Cognito |
 | `NEXT_PUBLIC_FACEBOOK_APP_ID` | Opcional: `fb:app_id` en la metadata |
 | `NEXT_PUBLIC_DISABLE_SUBDOMAIN_REWRITE` | `true` en local: el tenant va en el path (`/demo/...`) en vez del subdominio |
 | `ROOT_DOMAIN` | Dominio raíz para resolver el subdominio en producción (default `localhost:3000`) |
 | `LOGIN_ENABLED`, `CART_ENABLED` | Feature flags (`false` para desactivar) |
+
+## Despliegue (AWS Amplify Hosting)
+
+La app corre en Amplify Hosting con render en servidor. La app de Amplify, su rama y el dominio se definen en Terraform (`ctv-infraestructura-aws`, módulo `amplify_customer_web`), igual que las variables de entorno.
+
+| Rama | Ambiente | Dominio |
+|---|---|---|
+| `develop` | dev | `dev.chapatuventa.shop` y `*.dev.chapatuventa.shop` |
+
+- Cada push a la rama despliega. El build es `amplify.yml`.
+- Amplify solo expone las variables en el build: las que el servidor lee en runtime (`ROOT_DOMAIN`, `CART_ENABLED`, `LOGIN_ENABLED`) se copian a `.env.production` en `amplify.yml`. Si se agrega otra variable de servidor (sin `NEXT_PUBLIC_`), hay que sumarla ahí.
+- El middleware es `middleware.ts` (runtime Edge): Amplify acepta `proxy.ts` solo desde Next 16.2.
+- El DNS de `chapatuventa.shop` está en Namecheap: el dominio y el comodín son CNAME al dominio de CloudFront que da Amplify.
+- Logs del servidor: CloudWatch, grupos `/aws/amplify/<app-id>`.
 
 ## Learn More
 
@@ -105,9 +119,3 @@ To learn more about Next.js, take a look at the following resources:
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
