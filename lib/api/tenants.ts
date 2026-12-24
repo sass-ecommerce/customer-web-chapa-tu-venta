@@ -10,13 +10,10 @@ export type TenantByDomainResponse = {
 };
 
 // GET by-domain: API pública de tenants (lambda-users-products-v1,
-// NEXT_PUBLIC_TENANTS_API_URL). Sin esa variable se usa el backend Nest
-// (NEXT_PUBLIC_STORAGE_API_URL), que tiene el mismo contrato en /api/tenants.
+// NEXT_PUBLIC_TENANTS_API_URL).
 function tenantByDomainUrl(domain: string): string {
   const query = `by-domain?domain=${encodeURIComponent(domain)}`;
-  const tenantsApi = process.env.NEXT_PUBLIC_TENANTS_API_URL;
-  if (tenantsApi) return `${tenantsApi}/tenants/${query}`;
-  return `${process.env.NEXT_PUBLIC_STORAGE_API_URL}/api/tenants/${query}`;
+  return `${process.env.NEXT_PUBLIC_TENANTS_API_URL}/tenants/${query}`;
 }
 
 export async function resolveTenantId(domain: string): Promise<string> {
