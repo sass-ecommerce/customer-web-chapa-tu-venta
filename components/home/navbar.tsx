@@ -24,6 +24,7 @@ import type { TenantBranding } from "@/lib/api/tenants";
 import type { ApiCategory } from "@/lib/api/categories";
 import { toIndentedCategories } from "@/lib/adapters/category-adapter";
 import { cn } from "@/lib/utils/utils";
+import { StoreLogo } from "@/components/home/store-logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,33 +33,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-function StoreLogo({
-  branding,
-  storeName,
-}: {
-  branding: TenantBranding;
-  storeName: string;
-}) {
-  if (branding.logoUrl) {
-    return (
-      <img
-        src={branding.logoUrl}
-        alt=""
-        className="size-8 shrink-0 rounded-full border border-gray-100 object-cover"
-      />
-    );
-  }
-  if (branding.logoEmoji) {
-    return <span className="text-xl">{branding.logoEmoji}</span>;
-  }
-  // Monogram so a store without a logo still has a mark next to its name.
-  return (
-    <span className="bg-brand-accent flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white uppercase">
-      {storeName.charAt(0)}
-    </span>
-  );
-}
 
 export function Navbar({
   tenant,

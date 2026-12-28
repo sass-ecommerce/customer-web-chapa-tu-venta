@@ -14,8 +14,10 @@ const playfair = Playfair_Display({
   variable: "--font-playfair",
 });
 
+// Lo heredan todas las tiendas, así que no lleva la marca de la plataforma: su
+// título está en la landing, app/(root)/page.tsx.
 export const metadata: Metadata = {
-  title: "Chapa Tu Venta",
+  title: "Tienda online",
   description: "Tu tienda online favorita",
 };
 

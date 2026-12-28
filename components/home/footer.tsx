@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Instagram, Twitter, Facebook, Youtube, Send } from "lucide-react";
+import type { TenantBranding } from "@/lib/api/tenants";
+import { StoreLogo } from "@/components/home/store-logo";
 
 const footerLinks = {
   marca: [
@@ -19,7 +21,6 @@ const footerLinks = {
     { label: "Nuevos Ingresos", href: "#" },
   ],
   vender: [
-    { label: "Vende en ChapaTuVenta", href: "#" },
     { label: "Centro de Vendedores", href: "#" },
     { label: "Programa Mitra", href: "#" },
     { label: "Guía de Vendedor", href: "#" },
@@ -39,7 +40,14 @@ const socials = [
   { Icon: Youtube, label: "YouTube", href: "#" },
 ];
 
-export function Footer() {
+export function Footer({
+  tenant,
+  branding,
+}: {
+  tenant: string;
+  branding: TenantBranding;
+}) {
+  const storeName = branding.name || tenant;
   const [email, setEmail] = useState("");
 
   return (
@@ -57,8 +65,10 @@ export function Footer() {
           {/* Brand + socials */}
           <div className="col-span-2 space-y-4 lg:col-span-1">
             <div className="flex items-center gap-2">
-              <span className="text-xl">🛍️</span>
-              <span className="text-sm font-bold">ChapaTuVenta</span>
+              <StoreLogo branding={branding} storeName={storeName} />
+              <span className="min-w-0 text-sm font-bold break-words">
+                {storeName}
+              </span>
             </div>
             <p className="text-sm leading-relaxed text-white/50">
               Tu destino de compras favorito. Calidad garantizada y envío
@@ -183,12 +193,9 @@ export function Footer() {
 
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 py-5 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <span className="text-sm">🛍️</span>
-            <p className="text-xs text-white/40">
-              © 2026 ChapaTuVenta. Todos los derechos reservados.
-            </p>
-          </div>
+          <p className="text-xs text-white/40">
+            © 2026 {storeName}. Todos los derechos reservados.
+          </p>
           <div className="flex gap-6">
             {["Privacidad", "Términos", "Cookies"].map((label) => (
               <a

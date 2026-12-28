@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/catalog/catalog-view";
-import { getTenantConfig } from "@/lib/config/tenants";
+import { getTenantBranding } from "@/lib/api/tenants";
 import { getTenantProducts } from "@/lib/api/products";
 import { getTenantCategories } from "@/lib/api/categories";
 
@@ -12,8 +12,7 @@ export async function generateMetadata({
   params: Promise<{ tenant: string }>;
 }): Promise<Metadata> {
   const { tenant } = await params;
-  const config = getTenantConfig(tenant);
-  const storeName = config ? config.name : "Chapa Tu Venta";
+  const storeName = (await getTenantBranding(tenant)).name || tenant;
   return {
     title: `Catálogo | ${storeName}`,
     description:

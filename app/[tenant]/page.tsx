@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { Hero } from "@/components/home/hero";
 import { PromoBanner } from "@/components/home/promo-banner";
 import { CollectionsSection } from "@/components/home/collections-section";
@@ -10,19 +9,6 @@ import { getTenantProducts } from "@/lib/api/products";
 import { getTenantCollections } from "@/lib/api/collections";
 
 const HOME_COLLECTIONS_LIMIT = 8;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ tenant: string }>;
-}): Promise<Metadata> {
-  const { tenant } = await params;
-  console.log("generateMetadata tenant:", tenant);
-  const config = getTenantConfig(tenant);
-  return {
-    title: config ? `${config.name} | Chapa Tu Venta` : "Chapa Tu Venta",
-  };
-}
 
 export default async function TenantHomePage({
   params,
