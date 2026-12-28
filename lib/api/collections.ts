@@ -1,3 +1,4 @@
+import { storeFetch } from "@/lib/api/store-client";
 import { getTenantId } from "@/lib/api/tenants";
 import { getProductsByIds, type ProductsPage } from "@/lib/api/products";
 import {
@@ -51,12 +52,9 @@ export async function fetchCollections(
     nextToken,
   }: FetchCollectionsOptions = {},
 ): Promise<Response> {
-  const baseUrl = process.env.NEXT_PUBLIC_COLLECTIONS_API_URL;
-  const params = new URLSearchParams({ tenantId, limit: String(limit) });
-  if (nextToken) params.set("nextToken", nextToken);
-  return fetch(`${baseUrl}/collections?${params.toString()}`, {
-    next: { revalidate: 20 },
-  });
+  const params: Record<string, string> = { tenantId, limit: String(limit) };
+  if (nextToken) params.nextToken = nextToken;
+  return storeFetch("/collections", params, { revalidate: 20 });
 }
 
 export type CollectionsPage = {
@@ -94,11 +92,11 @@ export async function fetchCollectionById(
   tenantId: string,
   collectionId: string,
 ): Promise<Response> {
-  const baseUrl = process.env.NEXT_PUBLIC_COLLECTIONS_API_URL;
-  const params = new URLSearchParams({ tenantId });
-  return fetch(`${baseUrl}/collections/${collectionId}?${params.toString()}`, {
-    next: { revalidate: 20 },
-  });
+  return storeFetch(
+    `/collections/${collectionId}`,
+    { tenantId },
+    { revalidate: 20 },
+  );
 }
 
 async function fetchRawCollection(

@@ -24,35 +24,37 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 Casi todas las llamadas se hacen desde el servidor (Server Components, route handlers y `middleware.ts`). El navegador solo llama a las rutas internas `/api/*` para paginar ("cargar más").
 
-### API de productos — `NEXT_PUBLIC_API_URL`
+Todas las lecturas van a la API única (repo `ctv-infrastructure-api-01`), en las rutas `/store`: públicas, sin token y solo `GET`. La URL base es `STORE_API_URL` y solo se usa en `lib/api/store-client.ts` (`storeFetch`). Las Lambdas están en `lambda-users-products-v1`.
 
-API Gateway + lambda `get-dynamodb-products` (repo `lambda-users-products-v1`), que lee DynamoDB.
+### Productos
+
+Lambda `get-dynamodb-products` (repo `lambda-users-products-v1`), que lee DynamoDB.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
 | GET | `/products?tenantId&limit&nextToken` | Listado paginado: home, catálogo y productos relacionados del detalle | `lib/api/products.ts` → `fetchProducts` | 20 s |
 | GET | `/products/{productId}?tenantId` | Detalle: galería de imágenes, metadata SEO, imagen Open Graph y productos de una colección | `lib/api/products.ts` → `fetchProductById` | 20 s |
 
-### API de colecciones — `NEXT_PUBLIC_COLLECTIONS_API_URL`
+### Colecciones
 
-API Gateway + lambda `get-dynamodb-collections` (repo `lambda-users-products-v1`).
+Lambda `get-dynamodb-collections` (repo `lambda-users-products-v1`).
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
 | GET | `/collections?tenantId&limit&nextToken` | Listado de colecciones (trae `productCount`, no `productIds`) | `lib/api/collections.ts` → `fetchCollections` | 20 s |
 | GET | `/collections/{collectionId}?tenantId` | Detalle de colección (trae `productIds`; cada producto se pide aparte con `/products/{productId}`) | `lib/api/collections.ts` → `fetchCollectionById` | 20 s |
 
-### API de categorías — `NEXT_PUBLIC_CATEGORIES_API_URL`
+### Categorías
 
-API Gateway + lambda `get-dynamodb-categories` (repo `lambda-users-products-v1`), que lee la tabla `ctv-tbl-categories-read-{env}`. Esa tabla se llena con los eventos `ctv.categories` que publica `lambda-categories-v1`.
+Lambda `get-dynamodb-categories` (repo `lambda-users-products-v1`), que lee la tabla `ctv-tbl-categories-read-{env}`. Esa tabla se llena con los eventos `ctv.categories` que publica `lambda-categories-v1`.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
 | GET | `/categories?tenantId` | Categorías con productos activos (lista plana con `parentId`, ordenada por nombre): selector del header y filtro del catálogo | `lib/api/categories.ts` → `getTenantCategories` | 5 min |
 
-### API de tenants — `NEXT_PUBLIC_TENANTS_API_URL`
+### Tenants
 
-API Gateway `ctv-api-tenants-public-{env}` + lambda `get-dynamodb-tenant-by-domain` (repo `lambda-users-products-v1`), que lee `ctv-tbl-tenants-read-{env}`.
+Lambda `get-dynamodb-tenant-by-domain` (repo `lambda-users-products-v1`), que lee `ctv-tbl-tenants-read-{env}`.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
@@ -87,10 +89,7 @@ Las llama el navegador para paginar; por dentro usan las APIs de arriba.
 
 | Variable | Uso |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | API de productos |
-| `NEXT_PUBLIC_COLLECTIONS_API_URL` | API de colecciones |
-| `NEXT_PUBLIC_CATEGORIES_API_URL` | API de categorías |
-| `NEXT_PUBLIC_TENANTS_API_URL` | API de tenants (by-domain) |
+| `STORE_API_URL` | API de la tienda. En dev: `https://api-dev.chapatuventa.shop/v1/store` |
 | `NEXT_PUBLIC_COGNITO_USER_POOL_ID`, `NEXT_PUBLIC_COGNITO_CLIENT_ID` | Cognito |
 | `NEXT_PUBLIC_FACEBOOK_APP_ID` | Opcional: `fb:app_id` en la metadata |
 | `NEXT_PUBLIC_DISABLE_SUBDOMAIN_REWRITE` | `true` en local: el tenant va en el path (`/demo/...`) en vez del subdominio |
@@ -106,7 +105,7 @@ La app corre en Amplify Hosting con render en servidor. La app de Amplify, su ra
 | `develop` | dev | `dev.chapatuventa.shop` y `*.dev.chapatuventa.shop` |
 
 - Cada push a la rama despliega. El build es `amplify.yml`.
-- Amplify solo expone las variables en el build: las que el servidor lee en runtime (`ROOT_DOMAIN`, `CART_ENABLED`, `LOGIN_ENABLED`) se copian a `.env.production` en `amplify.yml`. Si se agrega otra variable de servidor (sin `NEXT_PUBLIC_`), hay que sumarla ahí.
+- Amplify solo expone las variables en el build: las que el servidor lee en runtime (`STORE_API_URL`, `ROOT_DOMAIN`, `CART_ENABLED`, `LOGIN_ENABLED`) se copian a `.env.production` en `amplify.yml`. Si se agrega otra variable de servidor (sin `NEXT_PUBLIC_`), hay que sumarla ahí.
 - El middleware es `middleware.ts` (runtime Edge): Amplify acepta `proxy.ts` solo desde Next 16.2.
 - El DNS de `chapatuventa.shop` está en Namecheap: el dominio y el comodín son CNAME al dominio de CloudFront que da Amplify.
 - Logs del servidor: CloudWatch, grupos `/aws/amplify/<app-id>`.

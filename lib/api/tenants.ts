@@ -1,3 +1,4 @@
+import { storeFetch } from "@/lib/api/store-client";
 import { getTenantConfig } from "@/lib/config/tenants";
 import { headers } from "next/headers";
 
@@ -9,15 +10,10 @@ export type TenantByDomainResponse = {
   };
 };
 
-// GET by-domain: API pública de tenants (lambda-users-products-v1,
-// NEXT_PUBLIC_TENANTS_API_URL).
-function tenantByDomainUrl(domain: string): string {
-  const query = `by-domain?domain=${encodeURIComponent(domain)}`;
-  return `${process.env.NEXT_PUBLIC_TENANTS_API_URL}/tenants/${query}`;
-}
+const TENANT_BY_DOMAIN_PATH = "/tenants/by-domain";
 
 export async function resolveTenantId(domain: string): Promise<string> {
-  const res = await fetch(tenantByDomainUrl(domain));
+  const res = await storeFetch(TENANT_BY_DOMAIN_PATH, { domain });
 
   if (!res.ok) {
     throw new Error(`Failed to resolve tenant: ${res.status}`);
@@ -60,9 +56,11 @@ export async function getTenantBranding(
   const config = getTenantConfig(tenant);
   let remote: TenantByDomainBrandingResponse["data"] | null = null;
   try {
-    const res = await fetch(tenantByDomainUrl(tenant), {
-      next: { revalidate: 300 },
-    });
+    const res = await storeFetch(
+      TENANT_BY_DOMAIN_PATH,
+      { domain: tenant },
+      { revalidate: 300 },
+    );
     if (res.ok)
       remote = ((await res.json()) as TenantByDomainBrandingResponse).data;
   } catch {

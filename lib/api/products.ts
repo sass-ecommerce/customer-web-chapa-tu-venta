@@ -1,3 +1,4 @@
+import { storeFetch } from "@/lib/api/store-client";
 import { getTenantId } from "@/lib/api/tenants";
 import {
   toDisplayProducts,
@@ -67,13 +68,10 @@ export async function fetchProducts(
   tenantId: string,
   { limit = DEFAULT_PRODUCTS_LIMIT, nextToken }: FetchProductsOptions = {},
 ): Promise<Response> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  const params = new URLSearchParams({ tenantId, limit: String(limit) });
+  const params: Record<string, string> = { tenantId, limit: String(limit) };
   // nextToken is only sent when paging past the first batch of products.
-  if (nextToken) params.set("nextToken", nextToken);
-  return fetch(`${baseUrl}/products?${params.toString()}`, {
-    next: { revalidate: 20 },
-  });
+  if (nextToken) params.nextToken = nextToken;
+  return storeFetch("/products", params, { revalidate: 20 });
 }
 
 export type ProductsPage = {
@@ -111,11 +109,7 @@ export async function fetchProductById(
   tenantId: string,
   productId: string,
 ): Promise<Response> {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-  const params = new URLSearchParams({ tenantId });
-  return fetch(`${baseUrl}/products/${productId}?${params.toString()}`, {
-    next: { revalidate: 20 },
-  });
+  return storeFetch(`/products/${productId}`, { tenantId }, { revalidate: 20 });
 }
 
 // Producto crudo de la API (sin los campos mock del adapter), para metadata e
