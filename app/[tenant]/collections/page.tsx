@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenantHref } from "@/lib/utils/tenant-href";
-import { getTenantConfig } from "@/lib/config/tenants";
+import { getTenantBranding } from "@/lib/api/tenants";
 import { getTenantCollections } from "@/lib/api/collections";
 import { CollectionCard } from "@/components/collections/collection-card";
 
@@ -13,8 +13,7 @@ export async function generateMetadata({
   params: Promise<{ tenant: string }>;
 }): Promise<Metadata> {
   const { tenant } = await params;
-  const config = getTenantConfig(tenant);
-  const storeName = config ? config.name : "Chapa Tu Venta";
+  const storeName = (await getTenantBranding(tenant)).name || tenant;
   return {
     title: `Colecciones | ${storeName}`,
     description:

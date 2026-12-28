@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Card,
@@ -11,6 +12,8 @@ import {
    Landing page SaaS — Chapa Tu Venta
    Aesthetic: editorial bold — cream + red + ink
 ───────────────────────────────────────────── */
+
+export const metadata: Metadata = { title: "Chapa Tu Venta" };
 
 export default function LandingPage() {
   return (
