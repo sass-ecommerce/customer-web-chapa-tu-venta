@@ -1,3 +1,4 @@
+import { storeFetch } from "@/lib/api/store-client";
 import { getTenantId } from "@/lib/api/tenants";
 
 // Only categories with active products are returned (productCount > 0),
@@ -20,11 +21,7 @@ export type ApiCategoriesResponse = {
 };
 
 export async function fetchCategories(tenantId: string): Promise<Response> {
-  const baseUrl = process.env.NEXT_PUBLIC_CATEGORIES_API_URL;
-  const params = new URLSearchParams({ tenantId });
-  return fetch(`${baseUrl}/categories?${params.toString()}`, {
-    next: { revalidate: 300 },
-  });
+  return storeFetch("/categories", { tenantId }, { revalidate: 300 });
 }
 
 export async function getTenantCategories(
