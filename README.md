@@ -24,11 +24,11 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 Casi todas las llamadas se hacen desde el servidor (Server Components, route handlers y `middleware.ts`). El navegador solo llama a las rutas internas `/api/*` para paginar ("cargar más").
 
-Todas las lecturas van a la API única (repo `ctv-infrastructure-api-01`), en las rutas `/store`: públicas, sin token y solo `GET`. La URL base es `STORE_API_URL` y solo se usa en `lib/api/store-client.ts` (`storeFetch`). Las Lambdas están en `lambda-users-products-v1`.
+Todas las lecturas van a la API única (repo `ctv-infrastructure-api-01`), en las rutas `/store`: públicas, sin token y solo `GET`. La URL base es `STORE_API_URL` y solo se usa en `lib/api/store-client.ts` (`storeFetch`). Cada Lambda está en el repo de su módulo.
 
 ### Productos
 
-Lambda `get-dynamodb-products` (repo `lambda-users-products-v1`), que lee DynamoDB.
+Lambdas `list-store-products` y `get-store-product` (repo `lambda-products-v1`), que leen DynamoDB. Solo devuelven productos activos.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ Lambda `get-dynamodb-products` (repo `lambda-users-products-v1`), que lee Dynamo
 
 ### Colecciones
 
-Lambda `get-dynamodb-collections` (repo `lambda-users-products-v1`).
+Lambdas `list-store-collections` y `get-store-collection` (repo `lambda-collections-v1`).
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Lambda `get-dynamodb-collections` (repo `lambda-users-products-v1`).
 
 ### Categorías
 
-Lambda `get-dynamodb-categories` (repo `lambda-users-products-v1`), que lee la tabla `ctv-tbl-categories-read-{env}`. Esa tabla se llena con los eventos `ctv.categories` que publica `lambda-categories-v1`.
+Lambda `list-store-categories` (repo `lambda-categories-v1`), que lee la tabla `ctv-tbl-categories-read-{env}`. Esa tabla se llena con los eventos `ctv.categories` que publica `lambda-categories-v1`.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ Lambda `get-dynamodb-categories` (repo `lambda-users-products-v1`), que lee la t
 
 ### Tenants
 
-Lambda `get-dynamodb-tenant-by-domain` (repo `lambda-users-products-v1`), que lee `ctv-tbl-tenants-read-{env}`.
+Lambda `get-store-tenant` (repo `lambda-tenants-v1`), que lee `ctv-tbl-tenants-read-{env}`.
 
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
