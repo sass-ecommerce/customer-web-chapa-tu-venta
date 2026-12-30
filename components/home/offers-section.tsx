@@ -86,8 +86,8 @@ function FlashCard({
         >
           <Heart
             className="size-3.5"
-            fill={wished ? "#EF4444" : "none"}
-            stroke={wished ? "#EF4444" : "currentColor"}
+            fill={wished ? "var(--brand-accent)" : "none"}
+            stroke={wished ? "var(--brand-accent)" : "currentColor"}
           />
         </button>
       </div>

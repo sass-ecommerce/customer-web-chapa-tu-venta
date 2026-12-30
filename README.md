@@ -95,6 +95,19 @@ Las llama el navegador para paginar; por dentro usan las APIs de arriba.
 | `NEXT_PUBLIC_DISABLE_SUBDOMAIN_REWRITE` | `true` en local: el tenant va en el path (`/demo/...`) en vez del subdominio |
 | `ROOT_DOMAIN` | Dominio raíz para resolver el subdominio en producción (default `localhost:3000`) |
 | `LOGIN_ENABLED`, `CART_ENABLED` | Feature flags (`false` para desactivar) |
+| `STORE_THEME` | Apariencia por temporada: `new-year` o `beach`. Vacía o con un valor desconocido, la tienda se ve normal |
+
+## Apariencias por temporada
+
+Cada apariencia es una carpeta en `themes/` que no toca los componentes de la tienda. Se activa con `STORE_THEME=<id>`, para todas las tiendas a la vez; en Amplify el cambio necesita un nuevo despliegue.
+
+**Agregar una:**
+
+1. Crear `themes/<id>/index.ts` con un `StoreTheme`: su `id` y las piezas que use en `slots`. Todas son opcionales y reciben `storeName`; la lista está en `themes/types.ts`.
+2. Crear `themes/<id>/theme.css`, importarlo en `index.ts` y cambiar solo variables `--brand-*` dentro de `:root:has([data-store-theme="<id>"])`. Las clases propias llevan un prefijo (`ny-` en Año Nuevo) y las animaciones respetan `prefers-reduced-motion`. Para un efecto de página completa que salga una vez por visita está `themes/shared/use-once-per-visit.ts`.
+3. Sumarla a `THEMES` en `themes/registry.ts`.
+
+**Quitar una:** borrar su línea en `themes/registry.ts` y su carpeta.
 
 ## Despliegue (AWS Amplify Hosting)
 
@@ -105,7 +118,7 @@ La app corre en Amplify Hosting con render en servidor. La app de Amplify, su ra
 | `develop` | dev | `dev.chapatuventa.shop` y `*.dev.chapatuventa.shop` |
 
 - Cada push a la rama despliega. El build es `amplify.yml`.
-- Amplify solo expone las variables en el build: las que el servidor lee en runtime (`STORE_API_URL`, `ROOT_DOMAIN`, `CART_ENABLED`, `LOGIN_ENABLED`) se copian a `.env.production` en `amplify.yml`. Si se agrega otra variable de servidor (sin `NEXT_PUBLIC_`), hay que sumarla ahí.
+- Amplify solo expone las variables en el build: las que el servidor lee en runtime (`STORE_API_URL`, `ROOT_DOMAIN`, `CART_ENABLED`, `LOGIN_ENABLED`, `STORE_THEME`) se copian a `.env.production` en `amplify.yml`. Si se agrega otra variable de servidor (sin `NEXT_PUBLIC_`), hay que sumarla ahí.
 - El middleware es `middleware.ts` (runtime Edge): Amplify acepta `proxy.ts` solo desde Next 16.2.
 - El DNS de `chapatuventa.shop` está en Namecheap: el dominio y el comodín son CNAME al dominio de CloudFront que da Amplify.
 - Logs del servidor: CloudWatch, grupos `/aws/amplify/<app-id>`.

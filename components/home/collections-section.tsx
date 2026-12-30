@@ -30,7 +30,7 @@ export function CollectionsSection({
   };
 
   return (
-    <section id="collections" className="bg-[#F5F6F7] py-8">
+    <section id="collections" className="bg-brand-bg py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>

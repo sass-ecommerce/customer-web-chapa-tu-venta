@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ApiCategory } from "@/lib/api/categories";
 import type { TenantBranding } from "@/lib/api/tenants";
+import { ThemeSlot } from "@/themes/theme-slot";
 import { StoreLogo } from "@/components/home/store-logo";
 import { tenantHref } from "@/lib/utils/tenant-href";
 
@@ -59,7 +60,7 @@ export function Footer({
     }));
 
   return (
-    <footer className="bg-[#1F2937] text-white">
+    <footer className="bg-brand-footer text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 py-12 lg:grid-cols-4">
           <div className="col-span-2 space-y-4 lg:col-span-1">
@@ -70,7 +71,11 @@ export function Footer({
               </span>
             </div>
             <p className="text-sm leading-relaxed text-white/50">
-              Gracias por visitar {storeName}.
+              <ThemeSlot
+                name="footerMessage"
+                storeName={storeName}
+                fallback={`Gracias por visitar ${storeName}.`}
+              />
             </p>
           </div>
 

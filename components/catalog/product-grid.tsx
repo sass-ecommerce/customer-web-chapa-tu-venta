@@ -77,8 +77,8 @@ function ProductCardGrid({
           >
             <Heart
               className="size-4"
-              fill={wished ? "#EF4444" : "none"}
-              stroke={wished ? "#EF4444" : "currentColor"}
+              fill={wished ? "var(--brand-accent)" : "none"}
+              stroke={wished ? "var(--brand-accent)" : "currentColor"}
             />
           </button>
         </div>
@@ -192,8 +192,8 @@ function ProductCardList({
         >
           <Heart
             className="size-4"
-            fill={wished ? "#EF4444" : "none"}
-            stroke={wished ? "#EF4444" : "currentColor"}
+            fill={wished ? "var(--brand-accent)" : "none"}
+            stroke={wished ? "var(--brand-accent)" : "currentColor"}
           />
         </button>
         <div className="flex flex-col items-end gap-2">

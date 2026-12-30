@@ -1,0 +1,138 @@
+/* :has() y no una clase en el contenedor: los menús y diálogos se dibujan
+   directo en <body> y también deben tomar los colores. */
+:root:has([data-store-theme="new-year"]) {
+  --ny-gold: #f5c451;
+  --ny-champagne: #fbe7b2;
+  --ny-night: #12100b;
+
+  /* Dorado oscuro: el texto blanco encima se lee bien (contraste > 4.5). */
+  --brand-accent: #8a5f0f;
+  --brand-accent-hover: #6f4b0a;
+  --brand-accent-soft: #fdf6e3;
+  --brand-red-sale: #8a5f0f;
+  --brand-bg: #faf8f3;
+  --brand-hero: var(--ny-night);
+  --brand-hero-accent: var(--ny-gold);
+  --brand-hero-accent-hover: var(--ny-champagne);
+  --brand-hero-accent-foreground: var(--ny-night);
+  --brand-footer: var(--ny-night);
+  --brand-topbar: var(--ny-night);
+  --brand-topbar-foreground: var(--ny-champagne);
+  --brand-topbar-hover: #ffffff;
+  --brand-topbar-border: var(--ny-night);
+}
+
+.ny-announcement {
+  color: var(--ny-gold);
+}
+
+/* En móvil la barra es angosta y el nombre ya está justo debajo. */
+@media (max-width: 639px) {
+  .ny-announcement-store {
+    display: none;
+  }
+  .ny-fireworks svg {
+    scale: 0.6;
+  }
+}
+
+.ny-hero-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--ny-gold) 45%, transparent);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ny-gold) 12%, transparent);
+  color: var(--ny-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ny-party-hat {
+  position: absolute;
+  top: -9px;
+  left: -5px;
+  width: 18px;
+  height: 18px;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+
+.ny-fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ny-fireworks svg {
+  position: absolute;
+  translate: -50% -50%;
+  opacity: 0.55;
+}
+
+.ny-fireworks line {
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  /* Quieto (sin animación) se ve como un destello abierto. */
+  stroke-dasharray: 0.4 2;
+  stroke-dashoffset: -0.5;
+}
+
+.ny-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ny-confetti span {
+  position: absolute;
+  top: -16px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: ny-confetti-fall linear both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ny-fireworks svg {
+    animation: ny-burst-fade 4.5s ease-out infinite both;
+  }
+  .ny-fireworks line {
+    animation: ny-burst-ray 4.5s ease-out infinite both;
+  }
+}
+
+@keyframes ny-burst-ray {
+  0% {
+    stroke-dashoffset: 0.4;
+  }
+  45%,
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes ny-burst-fade {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.8;
+  }
+  45%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ny-confetti-fall {
+  to {
+    transform: translate(24px, 105vh) rotate(540deg);
+    opacity: 0.6;
+  }
+}

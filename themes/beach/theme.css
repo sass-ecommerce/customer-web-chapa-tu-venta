@@ -1,0 +1,166 @@
+/* :has() y no una clase en el contenedor: los menús y diálogos se dibujan
+   directo en <body> y también deben tomar los colores. */
+:root:has([data-store-theme="beach"]) {
+  --bch-ocean: #07485c;
+  --bch-turquoise: #1fa8b8;
+  --bch-sun: #ffd166;
+  --bch-coral: #ff7a59;
+  --bch-sand: #fdf7ea;
+
+  /* Turquesa oscuro: el texto blanco encima se lee bien (contraste > 4.5). */
+  --brand-accent: #0b7285;
+  --brand-accent-hover: #095a69;
+  --brand-accent-soft: #e3f6f8;
+  --brand-red-sale: #0b7285;
+  --brand-bg: var(--bch-sand);
+  --brand-hero: var(--bch-ocean);
+  --brand-hero-muted: rgb(255 255 255 / 80%);
+  --brand-hero-accent: var(--bch-sun);
+  --brand-hero-accent-hover: #ffe09a;
+  --brand-hero-accent-foreground: #3b2a05;
+  --brand-footer: var(--bch-ocean);
+  --brand-topbar: var(--bch-sun);
+  --brand-topbar-foreground: #3b2a05;
+  --brand-topbar-hover: #000000;
+  --brand-topbar-border: var(--bch-sun);
+}
+
+/* En móvil la barra es angosta y el nombre ya está justo debajo. */
+@media (max-width: 639px) {
+  .bch-announcement-store {
+    display: none;
+  }
+}
+
+.bch-hero-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 14%);
+  color: var(--bch-sun);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.bch-umbrella {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 20px;
+  height: 20px;
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+.bch-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bch-sun {
+  position: absolute;
+  top: 1.25rem;
+  left: 40%;
+  width: 130px;
+  fill: var(--bch-sun);
+}
+
+.bch-sun line {
+  stroke: var(--bch-sun);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+@media (max-width: 1023px) {
+  .bch-sun {
+    right: 1rem;
+    left: auto;
+    width: 96px;
+  }
+}
+
+.bch-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  /* Una ola de más (1400 de 1200) para que al moverse no quede hueco. */
+  overflow: visible;
+  width: 100%;
+}
+
+.bch-wave-back {
+  height: 56px;
+  fill: var(--bch-turquoise);
+  opacity: 0.35;
+}
+
+.bch-wave-middle {
+  height: 42px;
+  fill: var(--bch-turquoise);
+  opacity: 0.6;
+}
+
+.bch-wave-front {
+  height: 26px;
+  fill: #f0d9a8;
+}
+
+.bch-bubbles {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bch-bubbles span {
+  position: absolute;
+  bottom: -40px;
+  border: 1.5px solid rgb(31 168 184 / 55%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgb(255 255 255 / 90%),
+    rgb(31 168 184 / 22%) 60%
+  );
+  animation: bch-rise ease-in both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bch-sun-rays {
+    animation: bch-spin 40s linear infinite;
+  }
+  .bch-wave path {
+    animation: bch-drift 9s linear infinite;
+  }
+  .bch-wave-middle path {
+    animation-duration: 7s;
+    animation-direction: reverse;
+  }
+  .bch-wave-front path {
+    animation-duration: 12s;
+  }
+}
+
+@keyframes bch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bch-drift {
+  to {
+    transform: translateX(-200px);
+  }
+}
+
+@keyframes bch-rise {
+  to {
+    transform: translate(18px, -110vh);
+    opacity: 0;
+  }
+}

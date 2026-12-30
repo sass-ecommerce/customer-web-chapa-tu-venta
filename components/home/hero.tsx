@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { tenantHref } from "@/lib/utils/tenant-href";
 import type { HeroConfig } from "@/lib/config/tenants";
 import type { TenantBranding } from "@/lib/api/tenants";
+import { ThemeSlot } from "@/themes/theme-slot";
 import { StoreLogo } from "@/components/home/store-logo";
 
 export function Hero({
@@ -25,11 +26,15 @@ export function Hero({
 
   return (
     /* top-[100px] = top bar (36px h-9) + main navbar (64px h-16) */
-    <section className="bg-[#F5F6F7] pt-[100px] pb-4">
+    <section className="bg-brand-bg pt-[100px] pb-4">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative flex min-h-[460px] flex-col overflow-hidden rounded-2xl bg-[#1A1A1A] lg:flex-row">
+        <div className="bg-brand-hero relative flex min-h-[460px] flex-col overflow-hidden rounded-2xl lg:flex-row">
+          <ThemeSlot name="heroDecoration" storeName={storeName} />
+
           {/* Left — text */}
           <div className="relative z-10 flex flex-1 flex-col justify-center space-y-6 px-8 py-12 lg:px-14">
+            <ThemeSlot name="heroBadge" storeName={storeName} />
+
             {/* The store's mark; its name is the title unless a custom one is set */}
             <div
               className="flex items-center gap-3 opacity-0"
@@ -61,14 +66,14 @@ export function Hero({
                 {hero?.heading ?? storeName}
               </h1>
               {hero?.discountLabel && (
-                <p className="font-body mt-3 text-2xl font-black tracking-tight text-[#EF4444] lg:text-3xl">
+                <p className="font-body text-brand-hero-accent mt-3 text-2xl font-black tracking-tight lg:text-3xl">
                   {hero?.discountLabel}
                 </p>
               )}
             </div>
 
             <p
-              className="max-w-[260px] text-sm leading-relaxed text-white/45 opacity-0"
+              className="text-brand-hero-muted max-w-[260px] text-sm leading-relaxed opacity-0"
               style={{
                 animation:
                   "heroUp 0.55s cubic-bezier(0.16,1,0.3,1) forwards 0.25s",
@@ -87,7 +92,7 @@ export function Hero({
             >
               <Button
                 asChild
-                className="h-11 rounded-full border-0 bg-[#EF4444] px-7 font-semibold text-white hover:bg-[#dc2626]"
+                className="bg-brand-hero-accent text-brand-hero-accent-foreground hover:bg-brand-hero-accent-hover h-11 rounded-full border-0 px-7 font-semibold"
               >
                 <Link href={tenantHref(tenant, "/catalog")}>
                   {hero?.ctaPrimaryLabel ?? "Ver productos"}
@@ -143,20 +148,20 @@ export function Hero({
                 className="absolute inset-0 h-full w-full object-cover object-top"
               />
               {/* Blend into dark bg — desktop left edge */}
-              <div className="absolute inset-0 hidden bg-gradient-to-r from-[#1A1A1A] via-[#1A1A1A]/20 to-transparent lg:block" />
+              <div className="from-brand-hero via-brand-hero/20 absolute inset-0 hidden bg-gradient-to-r to-transparent lg:block" />
               {/* Blend into dark bg — mobile top edge */}
-              <div className="absolute inset-0 bg-gradient-to-b from-[#1A1A1A] via-[#1A1A1A]/30 to-transparent lg:hidden" />
+              <div className="from-brand-hero via-brand-hero/30 absolute inset-0 bg-gradient-to-b to-transparent lg:hidden" />
 
               {/* Circular discount badge — only if discountBadge is set */}
               {hero?.discountBadge && (
-                <div className="absolute top-6 right-6 flex h-16 w-16 flex-col items-center justify-center rounded-full bg-[#EF4444] shadow-lg shadow-black/40">
-                  <span className="text-[9px] leading-none font-bold text-white uppercase">
+                <div className="bg-brand-hero-accent absolute top-6 right-6 flex h-16 w-16 flex-col items-center justify-center rounded-full shadow-lg shadow-black/40">
+                  <span className="text-brand-hero-accent-foreground text-[9px] leading-none font-bold uppercase">
                     Hasta
                   </span>
-                  <span className="text-lg leading-none font-black text-white">
+                  <span className="text-brand-hero-accent-foreground text-lg leading-none font-black">
                     {hero?.discountBadge}
                   </span>
-                  <span className="text-[9px] leading-none font-bold text-white uppercase">
+                  <span className="text-brand-hero-accent-foreground text-[9px] leading-none font-bold uppercase">
                     off
                   </span>
                 </div>

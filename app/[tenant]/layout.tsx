@@ -5,6 +5,8 @@ import { CartRoot } from "@/components/cart/cart-root";
 import { isLoginEnabled, isCartEnabled } from "@/lib/config/feature-flags";
 import { getStore } from "@/lib/api/tenants";
 import { getTenantCategories } from "@/lib/api/categories";
+import { getActiveTheme } from "@/themes/active-theme";
+import { ThemeSlot } from "@/themes/theme-slot";
 import { storeIconUrl } from "@/lib/utils/store-icon";
 
 // Título, descripción, favicon y preview por defecto de todas las páginas de la
@@ -52,14 +54,25 @@ export default async function TenantLayout({
     getTenantCategories(tenant),
   ]);
 
+  const theme = getActiveTheme();
+
   return (
     <CartRoot storeName={storeName}>
+      {/* Marca que activa los colores de themes/<id>/theme.css */}
+      {theme && <div data-store-theme={theme.id} hidden />}
       <Navbar
         tenant={tenant}
         branding={branding}
         categories={categories}
         showLogin={isLoginEnabled()}
         showCart={isCartEnabled()}
+        // Sin la pieza va undefined, para que la barra conserve su texto.
+        announcement={
+          theme?.slots.announcement && (
+            <ThemeSlot name="announcement" storeName={storeName} />
+          )
+        }
+        logoAdornment={<ThemeSlot name="logoAdornment" storeName={storeName} />}
       />
       {children}
       <Footer
@@ -68,6 +81,7 @@ export default async function TenantLayout({
         categories={categories}
         showLogin={isLoginEnabled()}
       />
+      <ThemeSlot name="overlay" storeName={storeName} />
     </CartRoot>
   );
 }

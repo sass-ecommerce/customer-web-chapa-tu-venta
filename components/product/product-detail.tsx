@@ -281,8 +281,8 @@ export function ProductDetail({
             >
               <Heart
                 className="size-4"
-                fill={wishlisted ? "#EF4444" : "none"}
-                stroke={wishlisted ? "#EF4444" : "currentColor"}
+                fill={wishlisted ? "var(--brand-accent)" : "none"}
+                stroke={wishlisted ? "var(--brand-accent)" : "currentColor"}
               />
               {wishlisted ? "Guardado" : "Guardar"}
             </Button>

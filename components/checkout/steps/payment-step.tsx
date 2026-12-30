@@ -134,7 +134,7 @@ export function PaymentStep({
                 className={cn(
                   "relative cursor-pointer rounded-xl border-2 border-dashed p-5 text-center transition-colors",
                   proofPreview
-                    ? "border-brand-accent/40 bg-red-50/30"
+                    ? "border-brand-accent/40 bg-brand-accent-soft/30"
                     : error
                       ? "border-red-400 bg-red-50/20"
                       : "hover:border-brand-accent/40 border-gray-300 hover:bg-gray-100/50",
