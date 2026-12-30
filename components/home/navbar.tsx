@@ -38,12 +38,17 @@ export function Navbar({
   categories,
   showLogin = true,
   showCart = true,
+  announcement,
+  logoAdornment,
 }: {
   tenant: string;
   branding: TenantBranding;
   categories: ApiCategory[];
   showLogin?: boolean;
   showCart?: boolean;
+  // Theme pieces, rendered on the server (see themes/).
+  announcement?: React.ReactNode;
+  logoAdornment?: React.ReactNode;
 }) {
   const storeName = branding.name || tenant;
   const indentedCategories = useMemo(
@@ -79,18 +84,19 @@ export function Navbar({
   return (
     <header className="fixed top-0 right-0 left-0 z-50">
       {/* Top utility bar */}
-      {showLogin && (
-        <div className="border-b border-gray-200 bg-gray-100 text-xs text-gray-600">
+      {(showLogin || announcement) && (
+        <div className="border-brand-topbar-border bg-brand-topbar text-brand-topbar-foreground border-b text-xs">
           <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <span className="min-w-0 truncate font-medium">
-              Bienvenido a {storeName}
+              {announcement ?? `Bienvenido a ${storeName}`}
             </span>
             <div className="flex shrink-0 items-center gap-3">
-              {!isLoading &&
+              {showLogin &&
+                !isLoading &&
                 (user ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <button className="flex items-center gap-1.5 transition-colors hover:text-gray-900 focus:outline-none">
+                      <button className="hover:text-brand-topbar-hover flex items-center gap-1.5 transition-colors focus:outline-none">
                         <span className="bg-brand-accent flex h-6 w-6 items-center justify-center rounded-full text-white">
                           <User size={12} />
                         </span>
@@ -151,14 +157,14 @@ export function Navbar({
                   <>
                     <Link
                       href={tenantHref(tenant, "/register")}
-                      className="transition-colors hover:text-gray-900"
+                      className="hover:text-brand-topbar-hover transition-colors"
                     >
                       Registrarse
                     </Link>
                     <span className="text-gray-300">|</span>
                     <Link
                       href={tenantHref(tenant, "/login")}
-                      className="transition-colors hover:text-gray-900"
+                      className="hover:text-brand-topbar-hover transition-colors"
                     >
                       Iniciar sesión
                     </Link>
@@ -178,7 +184,10 @@ export function Navbar({
               href={tenantHref(tenant, "/")}
               className="flex min-w-0 shrink-0 items-center gap-2"
             >
-              <StoreLogo branding={branding} storeName={storeName} />
+              <span className="relative shrink-0">
+                <StoreLogo branding={branding} storeName={storeName} />
+                {logoAdornment}
+              </span>
               <span className="max-w-[160px] truncate text-sm font-bold tracking-tight text-gray-900 sm:max-w-[220px]">
                 {storeName}
               </span>

@@ -197,7 +197,7 @@ export function CatalogView({
   const handleClearAll = useCallback(() => dispatch({ type: "CLEAR_ALL" }), []);
 
   return (
-    <div className="min-h-screen bg-[#F5F6F7]">
+    <div className="bg-brand-bg min-h-screen">
       {/* Page Header */}
       <div className="border-b border-gray-100 bg-white">
         <div className="mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-6 lg:px-8">

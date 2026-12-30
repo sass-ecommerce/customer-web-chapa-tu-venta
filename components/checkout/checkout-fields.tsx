@@ -53,7 +53,7 @@ export function RadioCard({
       className={cn(
         "flex w-full items-start gap-4 rounded-xl border-2 p-4 text-left transition-all",
         selected
-          ? "border-brand-accent bg-red-50/50"
+          ? "border-brand-accent bg-brand-accent-soft/50"
           : "border-gray-200 bg-white hover:border-gray-300",
       )}
     >

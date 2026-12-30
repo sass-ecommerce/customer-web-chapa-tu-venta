@@ -52,7 +52,7 @@ function ProductCard({
             className="transition-transform duration-300 group-hover:scale-105"
           />
           {product.badge && (
-            <div className="absolute top-3 -left-5 w-20 rotate-[-45deg] bg-[#EF4444] py-0.5 text-center text-[10px] font-bold tracking-wide text-white shadow-sm">
+            <div className="bg-brand-accent absolute top-3 -left-5 w-20 rotate-[-45deg] py-0.5 text-center text-[10px] font-bold tracking-wide text-white shadow-sm">
               {product.badge}
             </div>
           )}
@@ -66,8 +66,8 @@ function ProductCard({
           >
             <Heart
               className="size-3.5"
-              fill={wished ? "#EF4444" : "none"}
-              stroke={wished ? "#EF4444" : "currentColor"}
+              fill={wished ? "var(--brand-accent)" : "none"}
+              stroke={wished ? "var(--brand-accent)" : "currentColor"}
             />
           </button>
         </div>
@@ -113,7 +113,7 @@ export function FeaturedProducts({
   const activeProducts = products.filter(activeFilter);
 
   return (
-    <section id="products" className="bg-[#F5F6F7] py-8">
+    <section id="products" className="bg-brand-bg py-8">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

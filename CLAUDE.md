@@ -52,6 +52,14 @@ const { items, addItem } = useCartStore();
 const [cartItems, setCartItems] = useState([]);
 ```
 
+## Seasonal themes
+
+`themes/<id>/` holds everything about a seasonal look (e.g. `new-year`); `STORE_THEME=<id>` turns it on and empty turns it off.
+
+- Store components never mention a theme: they only place `<ThemeSlot name="…" storeName={…} />`.
+- Brand colors in store components always use the `brand-*` tokens of `app/globals.css`, never hex values, so a theme can change them.
+- Steps to add or remove one: README, "Apariencias por temporada".
+
 ## SaaS Multi-tenant Component Philosophy
 
 This project is the **customer-facing storefront of a SaaS platform**. Any tenant (store) can use this codebase — from a store with 5 products to one with 5,000. Every component must be designed with this in mind.

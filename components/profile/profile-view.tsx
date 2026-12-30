@@ -146,7 +146,7 @@ export function ProfileView({
                     onClick={() => setActiveTab(item.id)}
                     className={`flex w-full items-center gap-3 border-r-2 px-5 py-3 text-left text-sm font-medium transition-colors ${
                       activeTab === item.id
-                        ? "text-brand-accent border-brand-accent bg-red-50"
+                        ? "text-brand-accent border-brand-accent bg-brand-accent-soft"
                         : "border-transparent text-gray-600 hover:bg-gray-50 hover:text-gray-900"
                     }`}
                   >
@@ -234,7 +234,7 @@ export function ProfileView({
                     <p className="mb-4 text-sm text-gray-500">
                       No tienes una dirección guardada
                     </p>
-                    <button className="border-brand-accent text-brand-accent flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-red-50">
+                    <button className="border-brand-accent text-brand-accent hover:bg-brand-accent-soft flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium transition-colors">
                       + Agregar dirección
                     </button>
                   </div>

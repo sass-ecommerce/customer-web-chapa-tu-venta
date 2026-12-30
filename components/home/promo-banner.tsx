@@ -11,7 +11,7 @@ export function PromoBanner({
   tenant: string;
 }) {
   return (
-    <section className="bg-[#F5F6F7] py-4">
+    <section className="bg-brand-bg py-4">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="relative h-[180px] overflow-hidden rounded-2xl sm:h-[200px]">
           {/* Background image */}

@@ -21,7 +21,7 @@ export function LatestArrivals({
     .slice(0, 6);
 
   return (
-    <section className="bg-[#F5F6F7] py-6">
+    <section className="bg-brand-bg py-6">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl bg-white p-5">
           {/* Header */}

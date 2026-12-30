@@ -11,7 +11,7 @@ frontend:
         # Amplify solo expone las variables en el build: las que lee el
         # servidor en runtime (middleware y Server Components) se copian a
         # .env.production. Las NEXT_PUBLIC_* ya quedan dentro del bundle.
-        - env | grep -E '^(STORE_API_URL|ROOT_DOMAIN|CART_ENABLED|LOGIN_ENABLED)=' >> .env.production || true
+        - env | grep -E '^(STORE_API_URL|ROOT_DOMAIN|CART_ENABLED|LOGIN_ENABLED|STORE_THEME)=' >> .env.production || true
         - npm run build
   artifacts:
     baseDirectory: .next
