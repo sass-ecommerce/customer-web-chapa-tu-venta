@@ -14,9 +14,11 @@ import {
 } from "../checkout-config";
 
 export function DeliveryStep({
+  storeName,
   onNext,
   onBack,
 }: {
+  storeName: string;
   onNext: () => void;
   onBack: () => void;
 }) {
@@ -91,8 +93,8 @@ export function DeliveryStep({
                   selected={field.state.value === "pickup"}
                   onClick={() => field.handleChange("pickup")}
                   icon={<Store className="size-4 shrink-0 text-gray-500" />}
-                  title="Recojo en tienda"
-                  description="Recoge gratis en nuestra tienda — coordinaremos contigo"
+                  title={`Recojo en ${storeName}`}
+                  description="Recoge gratis — coordinaremos contigo"
                 />
               </div>
             )}
@@ -209,18 +211,12 @@ export function DeliveryStep({
               <div className="flex items-center gap-2">
                 <Package className="text-brand-accent size-4 shrink-0" />
                 <span className="text-brand-dark text-sm font-semibold">
-                  Dirección de la tienda
+                  Dirección de recojo
                 </span>
               </div>
               <p className="text-sm leading-relaxed text-gray-600">
-                Av. Ejemplo 456, Miraflores, Lima
-              </p>
-              <p className="text-xs text-gray-400">
-                Lun – Sáb: 9 am – 7 pm · Dom: 10 am – 4 pm
-              </p>
-              <p className="mt-1 border-t border-gray-200 pt-2 text-xs text-gray-500">
                 Una vez confirmado el pedido, nos comunicaremos contigo para
-                coordinar el horario de recojo.
+                coordinar la dirección y el horario de recojo.
               </p>
             </div>
           )}

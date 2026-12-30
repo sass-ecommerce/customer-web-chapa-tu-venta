@@ -19,7 +19,15 @@ import {
   REQUIRE_DELIVERY_ADDRESS,
 } from "./checkout-config";
 
-export function CheckoutWizard() {
+// Order numbers start with the store's own letters: "niukin-store" → "NIU".
+function orderPrefix(tenant: string): string {
+  return tenant
+    .replace(/[^a-z0-9]/gi, "")
+    .slice(0, 3)
+    .toUpperCase();
+}
+
+export function CheckoutWizard({ storeName }: { storeName: string }) {
   const router = useRouter();
   const params = useParams();
   const tenant = params?.tenant as string;
@@ -51,7 +59,7 @@ export function CheckoutWizard() {
       delivery.deliveryMethod === "delivery" && REQUIRE_DELIVERY_ADDRESS;
 
     submitOrder({
-      orderId: `CTV-${Date.now().toString(36).toUpperCase()}`,
+      orderId: `${orderPrefix(tenant)}-${Date.now().toString(36).toUpperCase()}`,
       buyer: contact,
       delivery: {
         method: delivery.deliveryMethod,
@@ -86,6 +94,10 @@ export function CheckoutWizard() {
           Seguir comprando
         </Link>
 
+        <h1 className="font-display text-brand-dark mb-6 text-2xl font-bold break-words sm:text-3xl">
+          Tu pedido en {storeName}
+        </h1>
+
         {/* Mobile order summary */}
         <div className="mb-6 lg:hidden">
           <OrderSummary
@@ -106,7 +118,11 @@ export function CheckoutWizard() {
             {/* Each step owns its form and saves to the checkout store */}
             {step === 1 && <ContactStep onNext={() => goTo(2)} />}
             {step === 2 && (
-              <DeliveryStep onNext={() => goTo(3)} onBack={() => goTo(1)} />
+              <DeliveryStep
+                storeName={storeName}
+                onNext={() => goTo(3)}
+                onBack={() => goTo(1)}
+              />
             )}
             {step === 3 && (
               <>

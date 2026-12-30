@@ -11,9 +11,11 @@ const SCROLL_AMOUNT = 300;
 
 export function CollectionsSection({
   tenant,
+  storeName,
   collections,
 }: {
   tenant: string;
+  storeName: string;
   collections: DisplayCollection[];
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -33,7 +35,7 @@ export function CollectionsSection({
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
             <h2 className="font-display text-xl font-bold text-gray-900">
-              Colecciones
+              Colecciones de {storeName}
             </h2>
             <p className="mt-1 text-sm text-gray-500">
               Compra por tema, no producto por producto.

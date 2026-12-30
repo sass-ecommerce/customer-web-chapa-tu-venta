@@ -7,7 +7,7 @@ import { tenantHref } from "@/lib/utils/tenant-href";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils/utils";
 
-export function CartSheet() {
+export function CartSheet({ storeName }: { storeName: string }) {
   const router = useRouter();
   const params = useParams();
   const tenant = params?.tenant as string;
@@ -68,6 +68,9 @@ export function CartSheet() {
                   ({totalCount} {totalCount === 1 ? "producto" : "productos"})
                 </span>
               )}
+              <span className="block max-w-[260px] truncate text-xs font-normal text-gray-500">
+                en {storeName}
+              </span>
             </h2>
           </div>
           <button

@@ -1,7 +1,18 @@
-import { getTenantConfig } from "@/lib/config/tenants";
+import type { Metadata } from "next";
+import { getStore } from "@/lib/api/tenants";
+import { AuthHeader } from "@/components/auth/auth-header";
 import { isLoginEnabled } from "@/lib/config/feature-flags";
 import LoginForm from "@/components/auth/login-form";
 import { FeatureUnavailable } from "@/components/shared/feature-unavailable";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ tenant: string }>;
+}): Promise<Metadata> {
+  const { storeName } = await getStore((await params).tenant);
+  return { title: `Iniciar sesión | ${storeName}` };
+}
 
 export default async function TenantLoginPage({
   params,
@@ -9,7 +20,7 @@ export default async function TenantLoginPage({
   params: Promise<{ tenant: string }>;
 }) {
   const { tenant } = await params;
-  const config = getTenantConfig(tenant);
+  const { branding, storeName } = await getStore(tenant);
   const loginEnabled = isLoginEnabled();
 
   return (
@@ -18,18 +29,12 @@ export default async function TenantLoginPage({
         <div className="mx-auto max-w-md">
           {loginEnabled ? (
             <>
-              {/* Header */}
-              <div className="mb-8 text-center">
-                <h1 className="font-display text-brand-dark mb-2 text-3xl font-bold">
-                  Iniciar sesión
-                </h1>
-                <p className="text-sm text-gray-500">
-                  Bienvenido de vuelta a{" "}
-                  <span className="text-brand-dark font-semibold">
-                    {config?.name ?? tenant}
-                  </span>
-                </p>
-              </div>
+              <AuthHeader
+                branding={branding}
+                storeName={storeName}
+                title="Iniciar sesión"
+                message="Bienvenido de vuelta a"
+              />
 
               <LoginForm tenant={tenant} />
             </>

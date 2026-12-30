@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { tenantHref } from "@/lib/utils/tenant-href";
-import { getTenantBranding } from "@/lib/api/tenants";
+import { getStore } from "@/lib/api/tenants";
 import { getTenantCollections } from "@/lib/api/collections";
 import { CollectionCard } from "@/components/collections/collection-card";
 
@@ -13,11 +13,10 @@ export async function generateMetadata({
   params: Promise<{ tenant: string }>;
 }): Promise<Metadata> {
   const { tenant } = await params;
-  const storeName = (await getTenantBranding(tenant)).name || tenant;
+  const { storeName } = await getStore(tenant);
   return {
     title: `Colecciones | ${storeName}`,
-    description:
-      "Explora nuestros productos organizados por tema, temporada u ocasión.",
+    description: `Explora los productos de ${storeName} organizados por tema, temporada u ocasión.`,
   };
 }
 
@@ -27,9 +26,10 @@ export default async function TenantCollectionsPage({
   params: Promise<{ tenant: string }>;
 }) {
   const { tenant } = await params;
-  const { collections } = await getTenantCollections(tenant, {
-    limit: COLLECTIONS_PAGE_LIMIT,
-  });
+  const [{ storeName }, { collections }] = await Promise.all([
+    getStore(tenant),
+    getTenantCollections(tenant, { limit: COLLECTIONS_PAGE_LIMIT }),
+  ]);
 
   return (
     <main className="min-h-screen bg-white pt-[100px]">
@@ -46,11 +46,10 @@ export default async function TenantCollectionsPage({
         </nav>
 
         <h1 className="font-body text-brand-dark text-3xl font-black sm:text-4xl">
-          Colecciones
+          Colecciones de {storeName}
         </h1>
         <p className="mt-2 max-w-xl text-sm text-gray-500">
-          Explora nuestros productos organizados por tema, temporada u
-          ocasión.
+          Explora nuestros productos organizados por tema, temporada u ocasión.
         </p>
 
         {collections.length === 0 ? (

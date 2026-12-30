@@ -12,6 +12,8 @@ export const REQUIRE_DELIVERY_ADDRESS = false;
 // (screenshot / voucher) before placing the order; false only selects the
 // method and the store validates the payment with the buyer afterwards.
 // Cash is left out because it can't be proven online.
+// Before setting one to true, show the store's own account next to the upload:
+// the API doesn't provide payment details yet, so buyers can't know where to pay.
 export const PAYMENT_PROOF_REQUIRED: Record<
   Exclude<PaymentMethod, "cash">,
   boolean

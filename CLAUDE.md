@@ -60,9 +60,9 @@ This project is the **customer-facing storefront of a SaaS platform**. Any tenan
 
 - **Tenant-agnostic by default** — components must not hardcode content, copy, or data specific to one store. Text, images, and configuration must come from props or `TenantConfig`.
 - **Graceful with sparse data** — a component must look and work correctly even if the tenant has few products, no reviews, or incomplete config. Avoid layouts that break or look empty with little content.
-- **Store name and logo come from `getTenantBranding(tenant)`** — it reads what the owner set in the app; `TenantConfig` only lists the demo stores. Fall back to the tenant slug, never to the platform's name: shoppers must not see it in store pages (titles, footer, share previews).
+- **Store name and logo come from `getStore(tenant)`** (`lib/api/tenants.ts`) — it returns `{ branding, storeName }` and ends in "Tienda no encontrada" when no store has that subdomain. It reads what the owner set in the app; `TenantConfig` only lists the demo stores. Fall back to the tenant slug, never to the platform's name: shoppers must not see it in store pages (titles, footer, share previews).
 - **Configurable via `TenantConfig`** — any content that may differ between tenants (banners, benefits, colors, labels) must be defined in `lib/tenants.ts` and passed as props. Use `getTenantConfig(slug)` to read it.
-- **No hardcoded mock data in tenant pages** — mock/placeholder data belongs in `lib/mock-*.ts` files, never inlined in page or layout components.
+- **No invented data in tenant pages** — ratings, reviews, orders, addresses, bank accounts, stats or links to `#` must not be shown. If the API does not provide it, hide it or show an empty state.
 - **Always pass `tenant` prop for navigation** — any component that renders links must receive `tenant: string` and use `tenantHref(tenant, path)`.
 
 ### What "tenant-oriented" means in practice

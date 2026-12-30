@@ -213,12 +213,14 @@ export function ProductDetail({
             )}
           </div>
 
-          <p className="font-body text-xs text-gray-500">
-            Categoría:{" "}
-            <span className="font-medium text-gray-700">
-              {product.category}
-            </span>
-          </p>
+          {product.category && (
+            <p className="font-body text-xs text-gray-500">
+              Categoría:{" "}
+              <span className="font-medium text-gray-700">
+                {product.category}
+              </span>
+            </p>
+          )}
 
           <Separator />
 

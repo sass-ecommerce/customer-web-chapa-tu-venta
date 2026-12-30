@@ -113,9 +113,9 @@ export function PaymentStep({
     onBack();
   }
 
-  // Required upload, shown below the payment details of the method
+  // Required upload
   const proofSection = (
-    <div className="border-t border-gray-200 pt-4">
+    <div>
       <p className="mb-3 text-center text-xs font-medium text-gray-600">
         Sube tu {proofName} del pago para validación manual
       </p>
@@ -247,55 +247,8 @@ export function PaymentStep({
             </div>
           )}
 
-          {/* Yape / Plin details */}
-          {needsProof &&
-            (paymentMethod === "yape" || paymentMethod === "plin") && (
-              <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-5">
-                <div className="text-center">
-                  <p className="text-brand-dark text-sm font-semibold">
-                    {paymentMethod === "yape"
-                      ? "Yapea al número"
-                      : "Plínea al número"}
-                  </p>
-                  <p className="text-brand-dark mt-1 text-2xl font-bold tracking-widest">
-                    999 999 999
-                  </p>
-                  <p className="mt-0.5 text-xs text-gray-400">
-                    Titular: Tienda Demo S.A.C.
-                  </p>
-                </div>
-
-                {proofSection}
-              </div>
-            )}
-
-          {/* Transfer details */}
-          {needsProof && paymentMethod === "transfer" && (
-            <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-5">
-              <div className="space-y-3">
-                <p className="text-brand-dark text-sm font-semibold">
-                  Datos para la transferencia
-                </p>
-                <div className="space-y-2 text-sm">
-                  {[
-                    ["Banco", "BCP"],
-                    ["Titular", "Tienda Demo S.A.C."],
-                    ["N° de cuenta", "191-12345678-0-12"],
-                    ["CCI", "002-191-012345678012-19"],
-                  ].map(([label, value]) => (
-                    <div
-                      key={label}
-                      className="flex items-center justify-between"
-                    >
-                      <span className="text-gray-500">{label}</span>
-                      <span className="text-brand-dark font-medium">
-                        {value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
+          {needsProof && (
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-5">
               {proofSection}
             </div>
           )}

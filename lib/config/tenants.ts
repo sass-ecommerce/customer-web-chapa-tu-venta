@@ -64,20 +64,6 @@ export const DEFAULT_BENEFITS: Benefit[] = [
   },
 ];
 
-export const DEFAULT_HERO: HeroConfig = {
-  heading: "Descubre\nNuestra Tienda",
-  description:
-    "Encuentra los mejores productos al mejor precio. Calidad garantizada.",
-  ctaPrimaryLabel: "Ver productos",
-  image:
-    "https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=700&h=920&fit=crop&auto=format",
-  stats: [
-    { value: "1K+", label: "Clientes" },
-    { value: "4.5★", label: "Valoración" },
-    { value: "5K+", label: "Pedidos" },
-  ],
-};
-
 // ─── Tenants ──────────────────────────────────────────────────────────────────
 
 export const TENANTS: Record<string, TenantConfig> = {

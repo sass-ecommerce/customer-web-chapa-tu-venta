@@ -16,7 +16,7 @@ const tabs: {
   {
     id: "best",
     label: "Mejor Vendido",
-    filter: (p) => p.badge === "TOP" || p.rating >= 4.5,
+    filter: (p) => p.badge === "TOP",
   },
   {
     id: "discount",
@@ -28,23 +28,7 @@ const tabs: {
     label: "Nuevos",
     filter: (p) => p.badge === "NUEVO",
   },
-  {
-    id: "featured",
-    label: "Destacados",
-    filter: (p) => p.rating >= 4.7,
-  },
 ];
-
-function StarRating({ rating }: { rating: number }) {
-  const full = Math.floor(rating);
-  const half = rating % 1 >= 0.5;
-  return (
-    <span className="text-xs text-yellow-400">
-      {"★".repeat(full)}
-      {half ? "½" : ""}
-    </span>
-  );
-}
 
 function ProductCard({
   product,
@@ -92,12 +76,6 @@ function ProductCard({
           <p className="line-clamp-2 text-xs leading-snug font-medium text-gray-800">
             {product.name}
           </p>
-          <div className="flex items-center gap-1.5">
-            <StarRating rating={product.rating} />
-            <span className="text-xs text-gray-400">
-              ({product.reviewCount})
-            </span>
-          </div>
           <div className="flex items-baseline gap-2">
             <span className="text-sm font-bold text-gray-900">
               S/ {product.price.toFixed(2)}
@@ -116,9 +94,11 @@ function ProductCard({
 
 export function FeaturedProducts({
   tenant,
+  storeName,
   products,
 }: {
   tenant: string;
+  storeName: string;
   products: DisplayProduct[];
 }) {
   // Tabs with no matching products (e.g. "Descuento" while the API has no
@@ -137,7 +117,9 @@ export function FeaturedProducts({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <h2 className="text-xl font-bold text-gray-900">Para Ti Hoy</h2>
+          <h2 className="text-xl font-bold text-gray-900">
+            Productos de {storeName}
+          </h2>
           <div className="flex flex-wrap items-center gap-2">
             {visibleTabs.map((tab) => (
               <button

@@ -59,7 +59,7 @@ Lambda `get-store-tenant` (repo `lambda-tenants-v1`), que lee `ctv-tbl-tenants-r
 | Método | Endpoint | Para qué | Dónde | Caché |
 |---|---|---|---|---|
 | GET | `/tenants/by-domain?domain={slug}` | Resolver el `tenantId` a partir del slug o subdominio. Se llama en cada request desde `middleware.ts` y viaja como header `x-tenant-id` | `lib/api/tenants.ts` → `resolveTenantId` | Sin caché |
-| GET | `/tenants/by-domain?domain={slug}` | Branding de la tienda (`name`, `logoUrl`); `lib/config/tenants.ts` queda como respaldo | `lib/api/tenants.ts` → `getTenantBranding` | 5 min |
+| GET | `/tenants/by-domain?domain={slug}` | Branding de la tienda (`name`, `logoUrl`); `lib/config/tenants.ts` queda como respaldo | `lib/api/tenants.ts` → `getStore` / `getTenantBranding` | 5 min |
 
 ### Imágenes — CloudFront
 

@@ -10,7 +10,6 @@ import {
   Settings,
   LogOut,
   ChevronRight,
-  Star,
   MapPin,
   Mail,
   Edit2,
@@ -22,45 +21,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth/auth-context";
 import { tenantHref } from "@/lib/utils/tenant-href";
-import { mockProducts } from "@/lib/mocks/mock-products";
 
 type Tab = "perfil" | "pedidos" | "favoritos" | "configuracion";
-
-const mockOrders = [
-  {
-    id: "ORD-2026-0042",
-    date: "22 Mar 2026",
-    status: "Entregado",
-    statusColor: "green" as const,
-    items: 2,
-    total: 189.98,
-    payment: "Yape",
-  },
-  {
-    id: "ORD-2026-0031",
-    date: "10 Mar 2026",
-    status: "En camino",
-    statusColor: "blue" as const,
-    items: 1,
-    total: 89.99,
-    payment: "Efectivo",
-  },
-  {
-    id: "ORD-2026-0018",
-    date: "28 Feb 2026",
-    status: "Procesando",
-    statusColor: "yellow" as const,
-    items: 3,
-    total: 254.97,
-    payment: "Transferencia",
-  },
-];
-
-const statusStyles: Record<string, string> = {
-  green: "bg-green-100 text-green-700",
-  blue: "bg-blue-100 text-blue-700",
-  yellow: "bg-yellow-100 text-yellow-700",
-};
 
 const navItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "perfil", label: "Mi perfil", icon: <User size={16} /> },
@@ -69,7 +31,30 @@ const navItems: { id: Tab; label: string; icon: React.ReactNode }[] = [
   { id: "configuracion", label: "Configuración", icon: <Settings size={16} /> },
 ];
 
-export function ProfileView({ tenant }: { tenant: string }) {
+function EmptyTab({
+  icon,
+  message,
+}: {
+  icon: React.ReactNode;
+  message: string;
+}) {
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-gray-100 bg-white px-4 py-16 text-center shadow-sm">
+      <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
+        {icon}
+      </div>
+      <p className="text-sm text-gray-500">{message}</p>
+    </div>
+  );
+}
+
+export function ProfileView({
+  tenant,
+  storeName,
+}: {
+  tenant: string;
+  storeName: string;
+}) {
   const { user, logOut } = useAuth();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<Tab>(() => {
@@ -87,7 +72,6 @@ export function ProfileView({ tenant }: { tenant: string }) {
     }
   }, [searchParams]);
 
-  const [favoriteIds, setFavoriteIds] = useState<number[]>([1, 3, 5, 7]);
   const [notifications, setNotifications] = useState({
     ofertas: true,
     pedidos: true,
@@ -96,16 +80,6 @@ export function ProfileView({ tenant }: { tenant: string }) {
 
   const email = user?.signInDetails?.loginId ?? user?.username ?? "";
   const displayName = email.split("@")[0] ?? "Usuario";
-  const favoriteProducts = mockProducts.filter((p) =>
-    favoriteIds.includes(p.id),
-  );
-
-  function toggleFavorite(id: number) {
-    setFavoriteIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  }
-
   return (
     <div className="font-body min-h-screen bg-gray-50">
       {/* Header banner */}
@@ -124,7 +98,9 @@ export function ProfileView({ tenant }: { tenant: string }) {
               </button>
             </div>
             <div className="pb-1">
-              <p className="mb-0.5 text-xs text-gray-400">Mi cuenta</p>
+              <p className="mb-0.5 text-xs text-gray-400">
+                Mi cuenta en {storeName}
+              </p>
               <h1 className="font-display text-xl leading-tight font-semibold text-white">
                 {displayName}
               </h1>
@@ -266,125 +242,19 @@ export function ProfileView({ tenant }: { tenant: string }) {
               </div>
             )}
 
-            {/* ── Mis pedidos ── */}
+            {/* Orders and favorites aren't saved yet, so both start empty */}
             {activeTab === "pedidos" && (
-              <div className="space-y-4">
-                <h2 className="text-sm font-semibold text-gray-900">
-                  Mis pedidos ({mockOrders.length})
-                </h2>
-                {mockOrders.map((order) => (
-                  <div
-                    key={order.id}
-                    className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-100 bg-gray-50">
-                          <ShoppingBag size={18} className="text-gray-400" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-gray-900">
-                            {order.id}
-                          </p>
-                          <p className="mt-0.5 text-xs text-gray-400">
-                            {order.date} · {order.items}{" "}
-                            {order.items === 1 ? "producto" : "productos"} ·{" "}
-                            {order.payment}
-                          </p>
-                        </div>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[order.statusColor]}`}
-                      >
-                        {order.status}
-                      </span>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-gray-50 pt-4">
-                      <span className="text-sm font-semibold text-gray-900">
-                        S/ {order.total.toFixed(2)}
-                      </span>
-                      <Link
-                        href={tenantHref(tenant, "/checkout/confirmation")}
-                        className="text-brand-accent flex items-center gap-1 text-xs font-medium hover:underline"
-                      >
-                        Ver detalle
-                        <ChevronRight size={12} />
-                      </Link>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <EmptyTab
+                icon={<ShoppingBag size={24} className="text-gray-400" />}
+                message={`Aún no tienes pedidos en ${storeName}`}
+              />
             )}
 
-            {/* ── Favoritos ── */}
             {activeTab === "favoritos" && (
-              <div>
-                <h2 className="mb-4 text-sm font-semibold text-gray-900">
-                  Favoritos ({favoriteProducts.length})
-                </h2>
-                {favoriteProducts.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center rounded-xl border border-gray-100 bg-white py-16 text-center shadow-sm">
-                    <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
-                      <Heart size={24} className="text-gray-400" />
-                    </div>
-                    <p className="text-sm text-gray-500">
-                      Aún no tienes favoritos
-                    </p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                    {favoriteProducts.map((p) => (
-                      <div
-                        key={p.id}
-                        className="group overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm"
-                      >
-                        <div className="relative aspect-square overflow-hidden bg-gray-50">
-                          <img
-                            src={p.image}
-                            alt={p.name}
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
-                          <button
-                            onClick={() => toggleFavorite(p.id)}
-                            className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm transition-transform hover:scale-110"
-                            aria-label="Quitar de favoritos"
-                          >
-                            <Heart
-                              size={14}
-                              className="text-brand-accent fill-brand-accent"
-                            />
-                          </button>
-                        </div>
-                        <div className="p-3">
-                          <p className="mb-1 line-clamp-2 text-xs leading-tight font-medium text-gray-800">
-                            {p.name}
-                          </p>
-                          <div className="mb-2 flex items-center gap-1">
-                            <Star
-                              size={10}
-                              className="fill-yellow-400 text-yellow-400"
-                            />
-                            <span className="text-[10px] text-gray-500">
-                              {p.rating}
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-brand-accent text-sm font-bold">
-                              S/ {p.price}
-                            </span>
-                            <Link
-                              href={tenantHref(tenant, `/products/${p.id}`)}
-                              className="hover:text-brand-accent text-[10px] font-medium text-gray-500 transition-colors"
-                            >
-                              Ver →
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <EmptyTab
+                icon={<Heart size={24} className="text-gray-400" />}
+                message={`Aún no tienes favoritos en ${storeName}`}
+              />
             )}
 
             {/* ── Configuración ── */}

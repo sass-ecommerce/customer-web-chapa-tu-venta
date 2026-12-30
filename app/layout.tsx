@@ -18,7 +18,6 @@ const playfair = Playfair_Display({
 // título está en la landing, app/(root)/page.tsx.
 export const metadata: Metadata = {
   title: "Tienda online",
-  description: "Tu tienda online favorita",
 };
 
 export default function RootLayout({

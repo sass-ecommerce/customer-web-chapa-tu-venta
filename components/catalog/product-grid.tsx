@@ -10,31 +10,6 @@ import { ProductImage } from "@/components/home/product-image";
 import { tenantHref } from "@/lib/utils/tenant-href";
 import { useCartStore } from "@/lib/stores/cart-store";
 
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <div className="flex items-center gap-1">
-      <span className="flex">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <span
-            key={star}
-            className={cn(
-              "text-xs",
-              star <= Math.floor(rating)
-                ? "text-yellow-400"
-                : star - 0.5 <= rating
-                  ? "text-yellow-400 opacity-50"
-                  : "text-gray-300",
-            )}
-          >
-            ★
-          </span>
-        ))}
-      </span>
-      <span className="text-xs text-gray-400">({rating})</span>
-    </div>
-  );
-}
-
 function ProductBadge({
   badge,
   discount,
@@ -123,8 +98,6 @@ function ProductCardGrid({
           </h3>
         </div>
 
-        <StarRating rating={product.rating} />
-
         <div className="flex items-center justify-between">
           <div className="flex items-baseline gap-1.5">
             <span className="text-lg font-bold text-gray-900">
@@ -204,10 +177,6 @@ function ProductCardList({
           <h3 className="text-brand-dark line-clamp-1 text-sm font-semibold">
             {product.name}
           </h3>
-          <StarRating rating={product.rating} />
-          <p className="hidden text-xs text-gray-400 sm:block">
-            {product.reviewCount} reseñas
-          </p>
         </div>
       </div>
 

@@ -1,4 +1,3 @@
-import { mockProducts } from "@/lib/mocks/mock-products";
 import type { ApiProduct, ApiProductImage } from "@/lib/api/products";
 
 export type DisplayProductAttribute = {
@@ -14,14 +13,13 @@ export type DisplayProduct = {
   attributes: DisplayProductAttribute[];
   price: number;
   originalPrice?: number;
+  // Empty when the product has no category.
   category: string;
   // Every category in the product's chain (root → leaf), so filtering by a
   // parent category also matches products in its subcategories.
   categoryIds: string[];
   badge?: "NUEVO" | "OFERTA" | "TOP";
   discount?: number;
-  rating: number;
-  reviewCount: number;
   createdAt: string;
   imageUrl?: string;
 };
@@ -38,32 +36,29 @@ export function productImageUrls(images: ApiProductImage[] = []): string[] {
     .filter(Boolean);
 }
 
+// Sorts products without a date as the oldest.
+const UNKNOWN_DATE = new Date(0).toISOString();
+
 // Pricing fields the API doesn't provide (originalPrice, discount, badge) stay
 // undefined: inventing a struck-through price or "OFERTA" tag would mislead the
-// shopper. Only rating/reviewCount are still filled from the mock catalog,
-// cycled by index, until the API adds them.
+// shopper. The same goes for ratings and reviews.
 export function toDisplayProducts(products: ApiProduct[]): DisplayProduct[] {
-  return products.map((product, index) => {
-    const mock = mockProducts[index % mockProducts.length];
-    return {
-      id: product.productId,
-      name: product.name,
-      // Blank descriptions are treated as missing so the detail page hides the tab.
-      description: product.description?.trim() || undefined,
-      attributes: (product.attributes ?? [])
-        .filter((attr) => attr.value?.trim())
-        .map((attr) => ({
-          key: attr.attributeKey,
-          label: attr.attributeLabel,
-          value: attr.value.trim(),
-        })),
-      price: product.basePrice,
-      category: product.category?.[0]?.name ?? mock.category,
-      categoryIds: (product.category ?? []).map((c) => c.id),
-      rating: mock.rating,
-      reviewCount: mock.reviewCount,
-      createdAt: product.createdAt ?? mock.createdAt,
-      imageUrl: productImageUrls(product.images)[0],
-    };
-  });
+  return products.map((product) => ({
+    id: product.productId,
+    name: product.name,
+    // Blank descriptions are treated as missing so the detail page hides the tab.
+    description: product.description?.trim() || undefined,
+    attributes: (product.attributes ?? [])
+      .filter((attr) => attr.value?.trim())
+      .map((attr) => ({
+        key: attr.attributeKey,
+        label: attr.attributeLabel,
+        value: attr.value.trim(),
+      })),
+    price: product.basePrice,
+    category: product.category?.[0]?.name ?? "",
+    categoryIds: (product.category ?? []).map((c) => c.id),
+    createdAt: product.createdAt ?? UNKNOWN_DATE,
+    imageUrl: productImageUrls(product.images)[0],
+  }));
 }

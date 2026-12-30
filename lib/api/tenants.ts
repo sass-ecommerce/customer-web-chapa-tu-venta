@@ -1,6 +1,7 @@
 import { storeFetch } from "@/lib/api/store-client";
 import { getTenantConfig } from "@/lib/config/tenants";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 
 export type TenantByDomainResponse = {
   code: number;
@@ -41,6 +42,9 @@ export type TenantByDomainBrandingResponse = {
 };
 
 export type TenantBranding = {
+  // false solo cuando la API confirma que la tienda no existe (404); si la API
+  // falla se asume que existe, para no tumbar tiendas reales.
+  exists: boolean;
   name?: string;
   // URL de imagen (subida desde la app) o emoji del TenantConfig estático.
   logoUrl?: string;
@@ -55,12 +59,14 @@ export async function getTenantBranding(
 ): Promise<TenantBranding> {
   const config = getTenantConfig(tenant);
   let remote: TenantByDomainBrandingResponse["data"] | null = null;
+  let isUnknown = false;
   try {
     const res = await storeFetch(
       TENANT_BY_DOMAIN_PATH,
       { domain: tenant },
       { revalidate: 300 },
     );
+    isUnknown = res.status === 404;
     if (res.ok)
       remote = ((await res.json()) as TenantByDomainBrandingResponse).data;
   } catch {
@@ -68,9 +74,20 @@ export async function getTenantBranding(
   }
 
   return {
+    exists: !isUnknown || config !== null,
     name: remote?.name || config?.name,
     logoUrl: remote?.logoUrl || undefined,
     logoEmoji: config?.logo,
     primaryColor: config?.primaryColor,
   };
+}
+
+export type Store = { branding: TenantBranding; storeName: string };
+
+// Marca + nombre listo para mostrar. Un subdominio sin tienda termina en
+// app/not-found.tsx en vez de mostrar una tienda vacía con ese nombre.
+export async function getStore(tenant: string): Promise<Store> {
+  const branding = await getTenantBranding(tenant);
+  if (!branding.exists) notFound();
+  return { branding, storeName: branding.name || tenant };
 }
