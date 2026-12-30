@@ -3,7 +3,6 @@
 import { useMemo, useReducer, useState, useCallback } from "react";
 import Link from "next/link";
 import { tenantHref } from "@/lib/utils/tenant-href";
-import type { SortOption } from "@/lib/mocks/mock-products";
 import type { DisplayProduct } from "@/lib/adapters/product-adapter";
 import type { ProductsPage } from "@/lib/api/products";
 import type { ApiCategory } from "@/lib/api/categories";
@@ -11,11 +10,12 @@ import { FilterSidebar, FilterDrawer } from "./filter-sidebar";
 import { SortBar } from "./sort-bar";
 import { ProductGrid } from "./product-grid";
 
+export type SortOption = "relevance" | "price-asc" | "price-desc" | "newest";
+
 export type FilterState = {
   categories: string[];
   priceMin: number;
   priceMax: number;
-  minRating: number;
   tags: string[];
   sortBy: SortOption;
   viewMode: "grid" | "list";
@@ -26,7 +26,6 @@ const initialState: FilterState = {
   categories: [],
   priceMin: 0,
   priceMax: 1000,
-  minRating: 0,
   tags: [],
   sortBy: "relevance",
   viewMode: "grid",
@@ -36,7 +35,6 @@ const initialState: FilterState = {
 type Action =
   | { type: "TOGGLE_CATEGORY"; category: string }
   | { type: "SET_PRICE"; min: number; max: number }
-  | { type: "SET_RATING"; rating: number }
   | { type: "TOGGLE_TAG"; tag: string }
   | { type: "SET_SORT"; sort: SortOption }
   | { type: "SET_VIEW"; view: "grid" | "list" }
@@ -45,7 +43,6 @@ type Action =
   | { type: "CLEAR_ALL" }
   | { type: "REMOVE_CATEGORY"; category: string }
   | { type: "REMOVE_TAG"; tag: string }
-  | { type: "REMOVE_RATING" }
   | { type: "REMOVE_PRICE" };
 
 function reducer(state: FilterState, action: Action): FilterState {
@@ -59,8 +56,6 @@ function reducer(state: FilterState, action: Action): FilterState {
       };
     case "SET_PRICE":
       return { ...state, priceMin: action.min, priceMax: action.max };
-    case "SET_RATING":
-      return { ...state, minRating: action.rating };
     case "TOGGLE_TAG":
       return {
         ...state,
@@ -92,8 +87,6 @@ function reducer(state: FilterState, action: Action): FilterState {
         ...state,
         tags: state.tags.filter((t) => t !== action.tag),
       };
-    case "REMOVE_RATING":
-      return { ...state, minRating: 0 };
     case "REMOVE_PRICE":
       return { ...state, priceMin: 0, priceMax: 1000 };
     default:
@@ -103,6 +96,7 @@ function reducer(state: FilterState, action: Action): FilterState {
 
 export function CatalogView({
   tenant,
+  storeName,
   search = "",
   categories,
   initialCategoryId,
@@ -110,6 +104,7 @@ export function CatalogView({
   initialNextToken,
 }: {
   tenant: string;
+  storeName: string;
   search?: string;
   categories: ApiCategory[];
   initialCategoryId?: string;
@@ -161,11 +156,6 @@ export function CatalogView({
       (p) => p.price >= filters.priceMin && p.price <= filters.priceMax,
     );
 
-    // Rating filter
-    if (filters.minRating > 0) {
-      result = result.filter((p) => p.rating >= filters.minRating);
-    }
-
     // Tag filter
     if (filters.tags.length > 0) {
       result = result.filter((p) => p.badge && filters.tags.includes(p.badge));
@@ -185,9 +175,6 @@ export function CatalogView({
             new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
         break;
-      case "rating":
-        result.sort((a, b) => b.rating - a.rating);
-        break;
       default:
         break;
     }
@@ -201,10 +188,6 @@ export function CatalogView({
   );
   const handlePriceChange = useCallback(
     (min: number, max: number) => dispatch({ type: "SET_PRICE", min, max }),
-    [],
-  );
-  const handleRatingChange = useCallback(
-    (rating: number) => dispatch({ type: "SET_RATING", rating }),
     [],
   );
   const handleTagChange = useCallback(
@@ -231,7 +214,7 @@ export function CatalogView({
           </nav>
 
           <h1 className="font-body text-brand-dark text-3xl font-black sm:text-4xl">
-            Catálogo
+            Catálogo de {storeName}
           </h1>
         </div>
       </div>
@@ -247,7 +230,6 @@ export function CatalogView({
                 categories={categories}
                 onCategoryChange={handleCategoryChange}
                 onPriceChange={handlePriceChange}
-                onRatingChange={handleRatingChange}
                 onTagChange={handleTagChange}
                 onClearAll={handleClearAll}
               />
@@ -266,7 +248,6 @@ export function CatalogView({
                 dispatch({ type: "REMOVE_CATEGORY", category: cat })
               }
               onRemoveTag={(tag) => dispatch({ type: "REMOVE_TAG", tag })}
-              onRemoveRating={() => dispatch({ type: "REMOVE_RATING" })}
               onRemovePrice={() => dispatch({ type: "REMOVE_PRICE" })}
               onClearAll={handleClearAll}
               onSortChange={(sort) => dispatch({ type: "SET_SORT", sort })}
@@ -297,7 +278,6 @@ export function CatalogView({
           categories={categories}
           onCategoryChange={handleCategoryChange}
           onPriceChange={handlePriceChange}
-          onRatingChange={handleRatingChange}
           onTagChange={handleTagChange}
           onClearAll={handleClearAll}
           onClose={() => dispatch({ type: "CLOSE_MOBILE_FILTERS" })}

@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils/utils";
-import { TAGS } from "@/lib/mocks/mock-products";
 import type { ApiCategory } from "@/lib/api/categories";
 import { toIndentedCategories } from "@/lib/adapters/category-adapter";
 import type { FilterState } from "./catalog-view";
+
+const TAGS = ["NUEVO", "OFERTA", "TOP"] as const;
 
 type FilterSidebarProps = {
   filters: FilterState;
@@ -17,7 +18,6 @@ type FilterSidebarProps = {
   // Receives a categoryId.
   onCategoryChange: (cat: string) => void;
   onPriceChange: (min: number, max: number) => void;
-  onRatingChange: (rating: number) => void;
   onTagChange: (tag: string) => void;
   onClearAll: () => void;
 };
@@ -53,24 +53,6 @@ function AccordionSection({
   );
 }
 
-function StarRating({ rating }: { rating: number }) {
-  return (
-    <span className="flex items-center gap-0.5">
-      {[1, 2, 3, 4, 5].map((star) => (
-        <span
-          key={star}
-          className={cn(
-            "text-xs",
-            star <= rating ? "text-yellow-400" : "text-gray-300",
-          )}
-        >
-          ★
-        </span>
-      ))}
-    </span>
-  );
-}
-
 // The API doesn't return product tags (NUEVO / OFERTA / TOP) yet, so the tag
 // filter would always yield zero results. Re-enable once it does.
 const SHOW_TAG_FILTER = false;
@@ -80,7 +62,6 @@ export function FilterSidebar({
   categories,
   onCategoryChange,
   onPriceChange,
-  onRatingChange,
   onTagChange,
   onClearAll,
 }: FilterSidebarProps) {
@@ -88,7 +69,6 @@ export function FilterSidebar({
     filters.categories.length > 0 ||
     filters.priceMin > 0 ||
     filters.priceMax < 1000 ||
-    filters.minRating > 0 ||
     filters.tags.length > 0;
 
   return (
@@ -178,7 +158,7 @@ export function FilterSidebar({
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <span className="absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-gray-400">
-                $
+                S/
               </span>
               <Input
                 type="number"
@@ -189,13 +169,13 @@ export function FilterSidebar({
                 onChange={(e) =>
                   onPriceChange(Number(e.target.value) || 0, filters.priceMax)
                 }
-                className="pl-5 text-sm"
+                className="pl-7 text-sm"
               />
             </div>
             <span className="shrink-0 text-sm text-gray-400">–</span>
             <div className="relative flex-1">
               <span className="absolute top-1/2 left-2.5 -translate-y-1/2 text-xs text-gray-400">
-                $
+                S/
               </span>
               <Input
                 type="number"
@@ -209,66 +189,9 @@ export function FilterSidebar({
                     Number(e.target.value) || 1000,
                   )
                 }
-                className="pl-5 text-sm"
+                className="pl-7 text-sm"
               />
             </div>
-          </div>
-        </AccordionSection>
-
-        <Separator />
-
-        {/* Valoración */}
-        <AccordionSection title="Valoración">
-          <div className="space-y-2">
-            {[
-              { value: 0, label: "Todas" },
-              { value: 4, label: "4★ o más" },
-              { value: 3, label: "3★ o más" },
-            ].map(({ value, label }) => (
-              <label
-                key={value}
-                className="group flex cursor-pointer items-center gap-2.5"
-              >
-                <div
-                  className={cn(
-                    "flex h-4 w-4 items-center justify-center rounded-full border-2 transition-all",
-                    filters.minRating === value
-                      ? "border-brand-accent"
-                      : "group-hover:border-brand-accent border-gray-300",
-                  )}
-                  onClick={() => onRatingChange(value)}
-                >
-                  {filters.minRating === value && (
-                    <div className="bg-brand-accent h-2 w-2 rounded-full" />
-                  )}
-                </div>
-                <input
-                  type="radio"
-                  className="sr-only"
-                  checked={filters.minRating === value}
-                  onChange={() => onRatingChange(value)}
-                />
-                <div
-                  className="flex items-center gap-1.5"
-                  onClick={() => onRatingChange(value)}
-                >
-                  {value > 0 ? (
-                    <StarRating rating={value} />
-                  ) : (
-                    <span
-                      className={cn(
-                        "text-sm transition-colors",
-                        filters.minRating === value
-                          ? "text-brand-dark font-medium"
-                          : "group-hover:text-brand-dark text-gray-600",
-                      )}
-                    >
-                      {label}
-                    </span>
-                  )}
-                </div>
-              </label>
-            ))}
           </div>
         </AccordionSection>
 
@@ -318,7 +241,6 @@ export function FilterDrawer({
   categories,
   onCategoryChange,
   onPriceChange,
-  onRatingChange,
   onTagChange,
   onClearAll,
   onClose,
@@ -361,7 +283,6 @@ export function FilterDrawer({
             categories={categories}
             onCategoryChange={onCategoryChange}
             onPriceChange={onPriceChange}
-            onRatingChange={onRatingChange}
             onTagChange={onTagChange}
             onClearAll={onClearAll}
           />

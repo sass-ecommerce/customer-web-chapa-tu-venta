@@ -5,6 +5,7 @@ import { FeaturedProducts } from "@/components/home/featured-products";
 import { OffersSection } from "@/components/home/offers-section";
 import { LatestArrivals } from "@/components/home/latest-arrivals";
 import { getTenantConfig } from "@/lib/config/tenants";
+import { getStore } from "@/lib/api/tenants";
 import { getTenantProducts } from "@/lib/api/products";
 import { getTenantCollections } from "@/lib/api/collections";
 
@@ -17,22 +18,46 @@ export default async function TenantHomePage({
 }) {
   const { tenant } = await params;
   const config = getTenantConfig(tenant);
-  const { products } = await getTenantProducts(tenant);
-  const { collections } = await getTenantCollections(tenant, {
-    limit: HOME_COLLECTIONS_LIMIT,
-  });
+  const [{ branding, storeName }, { products }, { collections }] =
+    await Promise.all([
+      getStore(tenant),
+      getTenantProducts(tenant),
+      getTenantCollections(tenant, { limit: HOME_COLLECTIONS_LIMIT }),
+    ]);
+  const storeImage =
+    collections.find((c) => c.coverImageUrl)?.coverImageUrl ??
+    products.find((p) => p.imageUrl)?.imageUrl;
 
   return (
     <>
       <main>
-        <Hero tenant={tenant} hero={config?.hero} />
+        <Hero
+          tenant={tenant}
+          branding={branding}
+          storeName={storeName}
+          hero={config?.hero}
+          storeImage={storeImage}
+          hasCollections={collections.length > 0}
+        />
         {config?.promoBanner && (
           <PromoBanner banner={config.promoBanner} tenant={tenant} />
         )}
-        <CollectionsSection tenant={tenant} collections={collections} />
-        <FeaturedProducts tenant={tenant} products={products} />
+        <CollectionsSection
+          tenant={tenant}
+          storeName={storeName}
+          collections={collections}
+        />
+        <FeaturedProducts
+          tenant={tenant}
+          storeName={storeName}
+          products={products}
+        />
         <OffersSection tenant={tenant} products={products} />
-        <LatestArrivals tenant={tenant} products={products} />
+        <LatestArrivals
+          tenant={tenant}
+          storeName={storeName}
+          products={products}
+        />
       </main>
     </>
   );

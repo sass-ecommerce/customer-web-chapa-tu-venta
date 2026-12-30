@@ -10,16 +10,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils/utils";
-import type { FilterState } from "./catalog-view";
+import type { FilterState, SortOption } from "./catalog-view";
 import type { ApiCategory } from "@/lib/api/categories";
-import type { SortOption } from "@/lib/mocks/mock-products";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: "relevance", label: "Relevancia" },
   { value: "newest", label: "Más nuevo" },
   { value: "price-asc", label: "Precio: menor a mayor" },
   { value: "price-desc", label: "Precio: mayor a menor" },
-  { value: "rating", label: "Mejor valorado" },
 ];
 
 type SortBarProps = {
@@ -29,7 +27,6 @@ type SortBarProps = {
   categories: ApiCategory[];
   onRemoveCategory: (cat: string) => void;
   onRemoveTag: (tag: string) => void;
-  onRemoveRating: () => void;
   onRemovePrice: () => void;
   onClearAll: () => void;
   onSortChange: (sort: SortOption) => void;
@@ -65,7 +62,6 @@ export function SortBar({
   categories,
   onRemoveCategory,
   onRemoveTag,
-  onRemoveRating,
   onRemovePrice,
   onClearAll,
   onSortChange,
@@ -76,13 +72,11 @@ export function SortBar({
     filters.categories.length > 0 ||
     filters.priceMin > 0 ||
     filters.priceMax < 1000 ||
-    filters.minRating > 0 ||
     filters.tags.length > 0;
 
   const activeFilterCount =
     filters.categories.length +
     filters.tags.length +
-    (filters.minRating > 0 ? 1 : 0) +
     (filters.priceMin > 0 || filters.priceMax < 1000 ? 1 : 0);
 
   return (
@@ -188,12 +182,6 @@ export function SortBar({
               onRemove={() => onRemoveTag(tag)}
             />
           ))}
-          {filters.minRating > 0 && (
-            <ActiveChip
-              label={`${filters.minRating}★ o más`}
-              onRemove={onRemoveRating}
-            />
-          )}
           {(filters.priceMin > 0 || filters.priceMax < 1000) && (
             <ActiveChip
               label={`S/ ${filters.priceMin} – S/ ${filters.priceMax}`}

@@ -3,17 +3,40 @@ import { Navbar } from "@/components/home/navbar";
 import { Footer } from "@/components/home/footer";
 import { CartRoot } from "@/components/cart/cart-root";
 import { isLoginEnabled, isCartEnabled } from "@/lib/config/feature-flags";
-import { getTenantBranding } from "@/lib/api/tenants";
+import { getStore } from "@/lib/api/tenants";
 import { getTenantCategories } from "@/lib/api/categories";
+import { storeIconUrl } from "@/lib/utils/store-icon";
 
-// Título por defecto de todas las páginas de la tienda.
+// Título, descripción, favicon y preview por defecto de todas las páginas de la
+// tienda; las páginas con datos propios los reemplazan.
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ tenant: string }>;
 }): Promise<Metadata> {
   const { tenant } = await params;
-  return { title: (await getTenantBranding(tenant)).name || tenant };
+  const { branding, storeName } = await getStore(tenant);
+  const description = `Compra en ${storeName}: descubre sus productos, colecciones y novedades.`;
+  const icon = storeIconUrl(branding, storeName);
+  const images = branding.logoUrl
+    ? [{ url: branding.logoUrl, alt: storeName }]
+    : undefined;
+
+  return {
+    title: storeName,
+    description,
+    applicationName: storeName,
+    icons: { icon, apple: branding.logoUrl },
+    openGraph: {
+      title: storeName,
+      description,
+      siteName: storeName,
+      locale: "es_PE",
+      type: "website",
+      images,
+    },
+    twitter: { card: "summary", title: storeName, description, images },
+  };
 }
 
 export default async function TenantLayout({
@@ -24,13 +47,13 @@ export default async function TenantLayout({
   params: Promise<{ tenant: string }>;
 }) {
   const { tenant } = await params;
-  const [branding, categories] = await Promise.all([
-    getTenantBranding(tenant),
+  const [{ branding, storeName }, categories] = await Promise.all([
+    getStore(tenant),
     getTenantCategories(tenant),
   ]);
 
   return (
-    <CartRoot>
+    <CartRoot storeName={storeName}>
       <Navbar
         tenant={tenant}
         branding={branding}
@@ -39,7 +62,12 @@ export default async function TenantLayout({
         showCart={isCartEnabled()}
       />
       {children}
-      <Footer tenant={tenant} branding={branding} />
+      <Footer
+        tenant={tenant}
+        branding={branding}
+        categories={categories}
+        showLogin={isLoginEnabled()}
+      />
     </CartRoot>
   );
 }

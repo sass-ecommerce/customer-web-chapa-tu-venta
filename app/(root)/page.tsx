@@ -13,7 +13,10 @@ import {
    Aesthetic: editorial bold — cream + red + ink
 ───────────────────────────────────────────── */
 
-export const metadata: Metadata = { title: "Chapa Tu Venta" };
+export const metadata: Metadata = {
+  title: "Chapa Tu Venta",
+  description: "Tu tienda online favorita",
+};
 
 export default function LandingPage() {
   return (

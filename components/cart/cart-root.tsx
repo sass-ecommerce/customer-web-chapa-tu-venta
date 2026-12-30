@@ -3,11 +3,17 @@
 import { CartSheet } from "./cart-sheet";
 import { CartToast } from "./cart-toast";
 
-export function CartRoot({ children }: { children: React.ReactNode }) {
+export function CartRoot({
+  storeName,
+  children,
+}: {
+  storeName: string;
+  children: React.ReactNode;
+}) {
   return (
     <>
       {children}
-      <CartSheet />
+      <CartSheet storeName={storeName} />
       <CartToast />
     </>
   );

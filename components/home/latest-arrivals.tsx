@@ -7,9 +7,11 @@ import type { DisplayProduct } from "@/lib/adapters/product-adapter";
 
 export function LatestArrivals({
   tenant,
+  storeName,
   products,
 }: {
   tenant: string;
+  storeName: string;
   products: DisplayProduct[];
 }) {
   if (products.length === 0) return null;
@@ -23,10 +25,10 @@ export function LatestArrivals({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl bg-white p-5">
           {/* Header */}
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h2 className="text-base font-bold text-gray-900">
-                Nuevos Ingresos
+                Lo nuevo en {storeName}
               </h2>
               <span className="rounded-full bg-green-500 px-2 py-0.5 text-[10px] font-bold text-white">
                 NUEVO
@@ -34,7 +36,7 @@ export function LatestArrivals({
             </div>
             <Link
               href={tenantHref(tenant, "/catalog")}
-              className="text-brand-accent text-xs font-medium hover:underline"
+              className="text-brand-accent shrink-0 text-xs font-medium hover:underline"
             >
               Ver todos →
             </Link>

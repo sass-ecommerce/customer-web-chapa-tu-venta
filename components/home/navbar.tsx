@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Search,
   ShoppingCart,
-  Bell,
   ChevronDown,
   Menu,
   X,
@@ -19,7 +18,6 @@ import {
 import { useAuth } from "@/lib/auth/auth-context";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { tenantHref } from "@/lib/utils/tenant-href";
-import { mockProducts } from "@/lib/mocks/mock-products";
 import type { TenantBranding } from "@/lib/api/tenants";
 import type { ApiCategory } from "@/lib/api/categories";
 import { toIndentedCategories } from "@/lib/adapters/category-adapter";
@@ -56,32 +54,12 @@ export function Navbar({
   const selectedCategory = categories.find((c) => c.categoryId === categoryId);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const searchRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { user, isLoading, logOut } = useAuth();
   const totalCount = useCartStore((s) =>
     s.items.reduce((sum, i) => sum + i.quantity, 0),
   );
   const openSheet = useCartStore((s) => s.openSheet);
-
-  const searchResults = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return mockProducts
-      .filter((p) => p.name.toLowerCase().includes(q))
-      .slice(0, 6);
-  }, [query]);
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
-        setIsSearchOpen(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   function catalogHref(q: string) {
     const params = new URLSearchParams();
@@ -95,7 +73,6 @@ export function Navbar({
     const q = query.trim();
     // A chosen category alone is a valid search: it opens the filtered catalog.
     if (!q && !categoryId) return;
-    setIsSearchOpen(false);
     router.push(catalogHref(q));
   }
 
@@ -104,20 +81,11 @@ export function Navbar({
       {/* Top utility bar */}
       {showLogin && (
         <div className="border-b border-gray-200 bg-gray-100 text-xs text-gray-600">
-          <div className="mx-auto flex h-9 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <span className="font-medium">📱 Descargar App</span>
-            <div className="hidden items-center gap-6 md:flex">
-              {["Mitra", "Sobre Nosotros", "Atención", "Promo"].map((label) => (
-                <a
-                  key={label}
-                  href="#"
-                  className="transition-colors hover:text-gray-900"
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-            <div className="flex items-center gap-3">
+          <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+            <span className="min-w-0 truncate font-medium">
+              Bienvenido a {storeName}
+            </span>
+            <div className="flex shrink-0 items-center gap-3">
               {!isLoading &&
                 (user ? (
                   <DropdownMenu>
@@ -217,7 +185,7 @@ export function Navbar({
             </Link>
 
             {/* Search bar */}
-            <div ref={searchRef} className="relative hidden flex-1 md:flex">
+            <div className="hidden flex-1 md:flex">
               <form
                 onSubmit={handleSearchSubmit}
                 className="flex flex-1 items-center overflow-hidden rounded-lg border border-gray-200"
@@ -265,12 +233,8 @@ export function Navbar({
                 )}
                 <input
                   value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setIsSearchOpen(true);
-                  }}
-                  onFocus={() => setIsSearchOpen(true)}
-                  placeholder="Buscar productos, marcas y más..."
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={`Buscar en ${storeName}...`}
                   className="min-w-0 flex-1 bg-white px-4 py-2.5 text-sm outline-none"
                 />
                 <button
@@ -280,43 +244,6 @@ export function Navbar({
                   <Search className="size-4" />
                 </button>
               </form>
-              {isSearchOpen && searchResults.length > 0 && (
-                <div className="absolute top-full right-0 left-0 z-50 mt-1 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
-                  {searchResults.map((p) => (
-                    <Link
-                      key={p.id}
-                      href={tenantHref(tenant, `/products/${p.id}`)}
-                      onClick={() => {
-                        setIsSearchOpen(false);
-                        setQuery("");
-                      }}
-                      className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-gray-50"
-                    >
-                      <img
-                        src={p.image}
-                        alt={p.name}
-                        className="h-9 w-9 shrink-0 rounded object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-gray-800">
-                          {p.name}
-                        </p>
-                        <p className="text-xs text-gray-400">{p.category}</p>
-                      </div>
-                      <span className="text-brand-accent shrink-0 text-sm font-semibold">
-                        ${p.price}
-                      </span>
-                    </Link>
-                  ))}
-                  <Link
-                    href={catalogHref(query.trim())}
-                    onClick={() => setIsSearchOpen(false)}
-                    className="text-brand-accent block w-full border-t border-gray-100 px-4 py-2.5 text-center text-xs transition-colors hover:bg-gray-50"
-                  >
-                    Ver todos los resultados para &ldquo;{query}&rdquo;
-                  </Link>
-                </div>
-              )}
             </div>
 
             {/* Right icons */}
@@ -335,9 +262,6 @@ export function Navbar({
                   )}
                 </button>
               )}
-              <button className="hidden rounded-lg p-2 transition-colors hover:bg-gray-100 md:flex">
-                <Bell className="size-5" />
-              </button>
               {/* Mobile hamburger */}
               <button
                 className="rounded-lg p-2 transition-colors hover:bg-gray-100 md:hidden"
@@ -369,7 +293,7 @@ export function Navbar({
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar productos..."
+                placeholder={`Buscar en ${storeName}...`}
                 className="flex-1 px-4 py-2.5 text-sm outline-none"
               />
               <button
@@ -379,16 +303,6 @@ export function Navbar({
                 <Search className="size-4" />
               </button>
             </form>
-            {["Mitra", "Sobre Nosotros", "Atención", "Promo"].map((label) => (
-              <a
-                key={label}
-                href="#"
-                className="hover:text-brand-accent block py-1 text-sm font-medium text-gray-700 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {label}
-              </a>
-            ))}
             <div className="border-t border-gray-100 pt-1">
               {!isLoading &&
                 (user ? (

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/catalog/catalog-view";
-import { getTenantBranding } from "@/lib/api/tenants";
+import { getStore } from "@/lib/api/tenants";
 import { getTenantProducts } from "@/lib/api/products";
 import { getTenantCategories } from "@/lib/api/categories";
 
@@ -12,11 +12,10 @@ export async function generateMetadata({
   params: Promise<{ tenant: string }>;
 }): Promise<Metadata> {
   const { tenant } = await params;
-  const storeName = (await getTenantBranding(tenant)).name || tenant;
+  const { storeName } = await getStore(tenant);
   return {
     title: `Catálogo | ${storeName}`,
-    description:
-      "Explora nuestro catálogo completo de productos. Filtra por categoría, precio y valoración.",
+    description: `Explora el catálogo completo de ${storeName}. Filtra por categoría y precio.`,
   };
 }
 
@@ -29,10 +28,12 @@ export default async function TenantCatalogPage({
 }) {
   const { tenant } = await params;
   const { q, category } = await searchParams;
-  const [{ products, nextToken }, categories] = await Promise.all([
-    getTenantProducts(tenant, { limit: INITIAL_CATALOG_LIMIT }),
-    getTenantCategories(tenant),
-  ]);
+  const [{ storeName }, { products, nextToken }, categories] =
+    await Promise.all([
+      getStore(tenant),
+      getTenantProducts(tenant, { limit: INITIAL_CATALOG_LIMIT }),
+      getTenantCategories(tenant),
+    ]);
   // Ignore an unknown or no-longer-visible category instead of filtering
   // everything out.
   const initialCategoryId = categories.some((c) => c.categoryId === category)
@@ -45,6 +46,7 @@ export default async function TenantCatalogPage({
       <CatalogView
         key={`${q ?? ""}|${initialCategoryId ?? ""}`}
         tenant={tenant}
+        storeName={storeName}
         search={q ?? ""}
         categories={categories}
         initialCategoryId={initialCategoryId}
